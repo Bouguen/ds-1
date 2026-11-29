@@ -170,6 +170,18 @@ const HTML_BEGINNER_PRESETS: WebPreset[] = [
     "tip": "Modifiez le titre et ajoutez un deuxième paragraphe."
   },
   {
+    "name": "Page HTML complète — structure minimale",
+    "html": "<!DOCTYPE html>\n<html lang=\"fr\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Ma première page</title>\n</head>\n<body>\n  <h1>Bonjour !</h1>\n  <p>Bienvenue sur ma première page web.</p>\n</body>\n</html>",
+    "css": "",
+    "tip": "Repérez le doctype, html, head et body. Modifiez le titre h1, puis le contenu de title : seul h1 apparaît dans la page."
+  },
+  {
+    "name": "Page HTML complète — structure et style",
+    "html": "<!DOCTYPE html>\n<html lang=\"fr\">\n<head>\n  <meta charset=\"UTF-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <title>Mon mini-site</title>\n  <style>\n    h1 {\n      color: blue;\n    }\n  </style>\n</head>\n<body>\n  <header>\n    <h1>Mon mini-site</h1>\n  </header>\n  <main>\n    <h2>Mes langages préférés</h2>\n    <ul>\n      <li>HTML</li>\n      <li>CSS</li>\n    </ul>\n  </main>\n  <footer>Fin de la page</footer>\n</body>\n</html>",
+    "css": "",
+    "tip": "Modifiez la couleur dans style, ajoutez un élément à la liste et observez le rendu. Le CSS est ici intégré au head."
+  },
+  {
     "name": "Titres et sous-titres",
     "html": "<h1>Mon cours</h1>\n<h2>Introduction</h2>\n<p>Je découvre HTML.</p>\n<h2>Conclusion</h2>\n<p>Je sais organiser une page.</p>",
     "css": "",
@@ -484,6 +496,34 @@ blockquote {
   { name: "Tableau structuré", html: "<main><h1>Comparatif</h1><table><caption>Trois formats</caption><thead><tr><th scope=\"col\">Format</th><th scope=\"col\">Usage</th></tr></thead><tbody><tr><td>HTML</td><td>Présenter</td></tr><tr><td>XML</td><td>Structurer</td></tr><tr><td>JSON</td><td>Échanger</td></tr></tbody></table></main>", css: "body{font-family:system-ui;padding:2rem;background:#f1f5f9}table{border-collapse:collapse;width:100%;background:white}caption{font-weight:bold;margin:1rem}th,td{padding:1rem;border:1px solid #cbd5e1}th{background:#0c4a6e;color:white}tr:nth-child(even){background:#f0f9ff}" }
 ];
 
+// Détecte les pages entières, même après des commentaires ou des espaces.
+function isCompleteHtml(source: string): boolean {
+  return /^(?:\s|<!--[\s\S]*?-->)*(?:<!doctype\s+html\b|<html\b|<head\b|<body\b)/i.test(source);
+}
+
+function buildWebSandboxDocument(html: string, css: string): string {
+  if (isCompleteHtml(html)) {
+    // Une page complète est affichée telle quelle, sauf si une feuille CSS
+    // complémentaire a été saisie dans l’éditeur séparé.
+    if (!css.trim()) return html;
+    const parsed = new DOMParser().parseFromString(html, 'text/html');
+    const style = parsed.createElement('style');
+    style.textContent = css.replace(/<\/style/gi, '<\\/style');
+    parsed.head.appendChild(style);
+    const doctype = parsed.doctype ? new XMLSerializer().serializeToString(parsed.doctype) : '<!DOCTYPE html>';
+    return doctype + '\n' + parsed.documentElement.outerHTML;
+  }
+  return `<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>${css}</style>
+</head>
+<body>${html}</body>
+</html>`;
+}
+
 function HtmlWebSandbox({ focus = 'html' }: { focus?: 'html' | 'css' } = {}) {
   const beginners = focus === 'css' ? CSS_BEGINNER_PRESETS : HTML_BEGINNER_PRESETS;
   const presets = focus === 'css' ? beginners : [...beginners, ...HTML_PRESETS];
@@ -504,17 +544,7 @@ function HtmlWebSandbox({ focus = 'html' }: { focus?: 'html' | 'css' } = {}) {
 
   const updatePreview = () => {
     if (!iframeRef.current) return;
-    const doc = `
-      <!DOCTYPE html>
-      <html>
-        <head>
-          <meta charset="utf-8">
-          <meta name="viewport" content="width=device-width, initial-scale=1">
-          <style>${cssCode}</style>
-        </head>
-        <body>${htmlCode}</body>
-      </html>
-    `;
+    const doc = buildWebSandboxDocument(htmlCode, cssCode);
     iframeRef.current.srcdoc = doc;
   };
 
@@ -571,7 +601,9 @@ function HtmlWebSandbox({ focus = 'html' }: { focus?: 'html' | 'css' } = {}) {
         </div>
         {presets[selectedPreset]?.tip && <div className="col-span-full px-3 py-2 text-xs leading-relaxed rounded-xl bg-amber-50 dark:bg-amber-950/30 text-amber-900 dark:text-amber-200 border border-amber-200 dark:border-amber-900">
           <strong>À vous de jouer :</strong> {presets[selectedPreset].tip}
-          {focus === 'html' && <span className="block mt-0.5 text-[11px]">Le bac à sable ajoute automatiquement la structure de page (doctype, html, head et body). Écrivez ici le contenu du body.</span>}
+          {focus === 'html' && <span className="block mt-0.5 text-[11px]">{isCompleteHtml(htmlCode)
+            ? 'Document complet : le navigateur interprète directement le doctype, html, head et body. Le contenu du head ne s’affiche pas dans la page.'
+            : 'Extrait HTML : le bac à sable ajoute automatiquement la structure de page (doctype, html, head et body). Écrivez ici le contenu du body.'}</span>}
           {focus === 'css' && <span className="block mt-0.5 text-[11px]">Le HTML de départ est fourni. Modifiez les règles dans l’onglet Styles CSS et observez le résultat.</span>}
         </div>}
 
@@ -636,7 +668,7 @@ function HtmlWebSandbox({ focus = 'html' }: { focus?: 'html' | 'css' } = {}) {
           />
         </div>
       </div>
-      {!fullscreen && <StudioPipelineInspector language="html" code={"<style>"+cssCode+"</style>"+htmlCode}/>}
+      {!fullscreen && <StudioPipelineInspector language="html" code={isCompleteHtml(htmlCode) ? buildWebSandboxDocument(htmlCode, cssCode) : "<style>"+cssCode+"</style>"+htmlCode}/>}
     </div>
   );
 }
