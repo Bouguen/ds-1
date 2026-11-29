@@ -212,7 +212,7 @@ export const GuidedPractice:React.FC<{language:LabTechnology}>=({language})=>{
         </button>
       </div>
 
-      <div className={layout==='split'?'grid grid-cols-1 lg:grid-cols-2 gap-4 items-start':'grid grid-cols-1 gap-4 items-start'}>
+      <div className={layout==='split'?(language==='html'||language==='css'?'grid grid-cols-1 sm:grid-cols-2 gap-3 items-start':'grid grid-cols-1 lg:grid-cols-2 gap-4 items-start'):'grid grid-cols-1 gap-4 items-start'}>
         {layout!=='result'&&<section data-testid="guided-code-panel" className="min-w-0 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3 sm:p-4 shadow-sm space-y-3">
           <div className="flex flex-wrap justify-between items-center gap-2">
             <div className="flex items-center gap-2"><Code2 className="w-4 h-4 text-sky-700 dark:text-sky-300"/><h4 className="font-black text-sm text-slate-900 dark:text-slate-100">Code source</h4></div>
@@ -254,7 +254,7 @@ export const GuidedPractice:React.FC<{language:LabTechnology}>=({language})=>{
             <p className="mt-1">{feedback.message}</p>{feedback.result&&<pre className="max-h-32 overflow-auto whitespace-pre-wrap break-words font-mono mt-2">{feedback.result}</pre>}
           </div>}
         </section>}
-        {layout!=='code'&&<div data-testid="guided-result-panel" className="min-w-0"><CodeResultPreview language={language} code={code} expanded={expanded}/></div>}
+        {layout!=='code'&&<div data-testid="guided-result-panel" className="min-w-0"><CodeResultPreview language={language} code={code} expanded={expanded} webFirst={language==='html'||language==='css'}/></div>}
       </div>
       <section aria-label="Comprendre l’exemple" className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 shadow-sm space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
