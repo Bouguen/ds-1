@@ -140,7 +140,7 @@ export const SandboxesView: React.FC<SandboxesViewProps> = ({
             </div>
             <button type="button" onClick={()=>setViewMode('guide')} className="rounded-lg bg-sky-700 hover:bg-sky-800 text-white px-4 py-2.5 text-xs font-bold shrink-0">Explorer les 18 exemples guidés</button>
           </div>}
-          {mode==='studio' && activeTool === 'html' && <HtmlWebSandbox />}
+          {mode==='studio' && activeTool === 'html' && <HtmlWebSandbox key="html" />}
           {mode==='studio' && activeTool === 'css' && <CssStudioSandbox />}
           {mode==='studio' && activeTool === 'xml' && <XmlDedicatedSandbox />}
           {mode==='studio' && activeTool === 'json' && <JsonDedicatedSandbox />}
@@ -159,7 +159,160 @@ export const SandboxesView: React.FC<SandboxesViewProps> = ({
    1. HTML WEB STUDIO SANDBOX
    ========================================================================= */
 
-const HTML_PRESETS = [
+type WebPreset = { name: string; html: string; css: string; tip?: string };
+
+// Exemples autonomes : une notion à la fois, sans dépendance extérieure.
+const HTML_BEGINNER_PRESETS: WebPreset[] = [
+  {
+    "name": "Premier titre et paragraphe",
+    "html": "<h1>Bonjour !</h1>\n<p>Ma première page web.</p>",
+    "css": "",
+    "tip": "Modifiez le titre et ajoutez un deuxième paragraphe."
+  },
+  {
+    "name": "Titres et sous-titres",
+    "html": "<h1>Mon cours</h1>\n<h2>Introduction</h2>\n<p>Je découvre HTML.</p>\n<h2>Conclusion</h2>\n<p>Je sais organiser une page.</p>",
+    "css": "",
+    "tip": "Ajoutez un sous-titre de niveau 3 avec h3."
+  },
+  {
+    "name": "Texte important et emphase",
+    "html": "<p>Voici un mot <strong>important</strong>.</p>\n<p>Voici un mot <em>accentué</em>.</p>",
+    "css": "",
+    "tip": "Placez une autre expression entre les balises strong."
+  },
+  {
+    "name": "Liste à puces",
+    "html": "<h2>Mes langages</h2>\n<ul>\n  <li>HTML</li>\n  <li>CSS</li>\n</ul>",
+    "css": "",
+    "tip": "Ajoutez un troisième élément li."
+  },
+  {
+    "name": "Liste numérotée",
+    "html": "<ol>\n  <li>Écrire le code</li>\n  <li>Observer le résultat</li>\n</ol>",
+    "css": "",
+    "tip": "Remplacez ol par ul et comparez le rendu."
+  },
+  {
+    "name": "Lien hypertexte",
+    "html": "<a href=\"#suite\">Aller à la suite</a>\n<p>Introduction au HTML.</p>\n<h2 id=\"suite\">La suite du cours</h2>",
+    "css": "",
+    "tip": "Changez le texte du lien et cliquez dessus : il vise l’identifiant suite."
+  },
+  {
+    "name": "Image et texte alternatif",
+    "html": "<img src=\"data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='120'%20height='80'%3E%3Crect%20width='120'%20height='80'%20fill='skyblue'/%3E%3Ccircle%20cx='60'%20cy='40'%20r='25'%20fill='gold'/%3E%3C/svg%3E\" alt=\"Un cercle jaune sur fond bleu\" width=\"120\">",
+    "css": "",
+    "tip": "Changez la largeur de l’image. L’image autonome est déjà fournie dans src ; alt décrit son contenu."
+  },
+  {
+    "name": "Petit tableau",
+    "html": "<table>\n  <tr>\n    <th>Langage</th>\n    <th>Rôle</th>\n  </tr>\n  <tr>\n    <td>HTML</td>\n    <td>Structure</td>\n  </tr>\n</table>",
+    "css": "",
+    "tip": "Ajoutez une ligne tr contenant deux cellules td."
+  },
+  {
+    "name": "Champ de formulaire",
+    "html": "<label for=\"nom\">Votre nom :</label>\n<input id=\"nom\" type=\"text\">",
+    "css": "",
+    "tip": "Saisissez un nom dans le rendu, puis ajoutez un attribut placeholder."
+  },
+  {
+    "name": "Sections d'une page",
+    "html": "<header><h1>Mon site</h1></header>\n<main>\n  <section>\n    <h2>Présentation</h2>\n    <p>Bienvenue !</p>\n  </section>\n</main>\n<footer>Fin de page</footer>",
+    "css": "",
+    "tip": "Repérez header, main, section et footer. Ajoutez une deuxième section."
+  }
+];
+
+const CSS_BEGINNER_PRESETS: WebPreset[] = [
+  {
+    "name": "Couleur du texte",
+    "html": "<h1>Bonjour !</h1>\n<p>Je découvre CSS.</p>",
+    "css": "h1 {\n  color: blue;\n}",
+    "tip": "Remplacez blue par red : seul le titre change."
+  },
+  {
+    "name": "Couleur de fond",
+    "html": "<p>Mon premier style.</p>",
+    "css": "body {\n  background-color: lightblue;\n}",
+    "tip": "Essayez lightyellow comme couleur de fond."
+  },
+  {
+    "name": "Taille du texte",
+    "html": "<p>Un texte à agrandir.</p>",
+    "css": "p {\n  font-size: 24px;\n}",
+    "tip": "Essayez 16px, puis 32px."
+  },
+  {
+    "name": "Police et graisse",
+    "html": "<p>Mon texte</p>",
+    "css": "p {\n  font-family: Arial, sans-serif;\n  font-weight: bold;\n}",
+    "tip": "Remplacez bold par normal ou Arial par Georgia."
+  },
+  {
+    "name": "Alignement du texte",
+    "html": "<h1>Mon titre</h1>\n<p>Un paragraphe ordinaire.</p>",
+    "css": "h1 {\n  text-align: center;\n}",
+    "tip": "Essayez left et right."
+  },
+  {
+    "name": "Sélecteur de classe",
+    "html": "<p class=\"important\">À retenir</p>\n<p>Information ordinaire</p>",
+    "css": ".important {\n  color: red;\n}",
+    "tip": "Ajoutez la classe important au deuxième paragraphe."
+  },
+  {
+    "name": "Sélecteur d'identifiant",
+    "html": "<h2 id=\"titre\">Mon titre</h2>\n<h2>Un autre titre</h2>",
+    "css": "#titre {\n  color: green;\n}",
+    "tip": "Observez que seul le titre portant l’identifiant titre change."
+  },
+  {
+    "name": "Bordure",
+    "html": "<p>Un texte encadré.</p>",
+    "css": "p {\n  border: 2px solid blue;\n}",
+    "tip": "Modifiez l’épaisseur de 2px à 5px ou solid en dashed."
+  },
+  {
+    "name": "Marge intérieure (padding)",
+    "html": "<p>Un texte dans une boîte.</p>",
+    "css": "p {\n  background-color: lightblue;\n  padding: 20px;\n}",
+    "tip": "Essayez padding: 0; puis 40px."
+  },
+  {
+    "name": "Marge extérieure (margin)",
+    "html": "<p>Première boîte</p>\n<p>Deuxième boîte</p>",
+    "css": "p {\n  background-color: lightblue;\n  margin: 30px;\n}",
+    "tip": "Réduisez margin à 5px et observez l’espace autour des boîtes."
+  },
+  {
+    "name": "Largeur et hauteur",
+    "html": "<div>Une boîte</div>",
+    "css": "div {\n  width: 150px;\n  height: 80px;\n  background-color: lightblue;\n}",
+    "tip": "Augmentez width ou height."
+  },
+  {
+    "name": "Coins arrondis",
+    "html": "<p>Une boîte arrondie.</p>",
+    "css": "p {\n  background-color: lightblue;\n  padding: 15px;\n  border-radius: 12px;\n}",
+    "tip": "Comparez border-radius: 0; et 30px."
+  },
+  {
+    "name": "Survol de la souris",
+    "html": "<button>Survolez-moi</button>",
+    "css": "button:hover {\n  background-color: gold;\n}",
+    "tip": "Placez la souris sur le bouton et changez gold en lightblue."
+  },
+  {
+    "name": "Deux éléments côte à côte",
+    "html": "<div class=\"ligne\">\n  <p>HTML</p>\n  <p>CSS</p>\n</div>",
+    "css": ".ligne {\n  display: flex;\n  gap: 20px;\n}",
+    "tip": "Supprimez display: flex; puis rétablissez-le."
+  }
+];
+
+const HTML_PRESETS: WebPreset[] = [
   {
     name: 'Carte de Profil (Flexbox)',
     html: `<div class="card">
@@ -331,10 +484,21 @@ blockquote {
   { name: "Tableau structuré", html: "<main><h1>Comparatif</h1><table><caption>Trois formats</caption><thead><tr><th scope=\"col\">Format</th><th scope=\"col\">Usage</th></tr></thead><tbody><tr><td>HTML</td><td>Présenter</td></tr><tr><td>XML</td><td>Structurer</td></tr><tr><td>JSON</td><td>Échanger</td></tr></tbody></table></main>", css: "body{font-family:system-ui;padding:2rem;background:#f1f5f9}table{border-collapse:collapse;width:100%;background:white}caption{font-weight:bold;margin:1rem}th,td{padding:1rem;border:1px solid #cbd5e1}th{background:#0c4a6e;color:white}tr:nth-child(even){background:#f0f9ff}" }
 ];
 
-function HtmlWebSandbox() {
-  const [htmlCode, setHtmlCode] = useState(HTML_PRESETS[0].html);
-  const [cssCode, setCssCode] = useState(HTML_PRESETS[0].css);
-  const [activeEditorTab, setActiveEditorTab] = useState<'html' | 'css'>('html');
+function HtmlWebSandbox({ focus = 'html' }: { focus?: 'html' | 'css' } = {}) {
+  const beginners = focus === 'css' ? CSS_BEGINNER_PRESETS : HTML_BEGINNER_PRESETS;
+  const presets = focus === 'css' ? beginners : [...beginners, ...HTML_PRESETS];
+  const [selectedPreset, setSelectedPreset] = useState(0);
+  const [htmlCode, setHtmlCode] = useState(presets[0].html);
+  const [cssCode, setCssCode] = useState(presets[0].css);
+  const [activeEditorTab, setActiveEditorTab] = useState<'html' | 'css'>(focus);
+  const loadPreset = (index: number) => {
+    const preset = presets[index];
+    if (!preset) return;
+    setSelectedPreset(index);
+    setHtmlCode(preset.html);
+    setCssCode(preset.css);
+    setActiveEditorTab(focus);
+  };
   const [fullscreen, setFullscreen] = useState(false);
   const iframeRef = useRef<HTMLIFrameElement>(null);
 
@@ -364,7 +528,7 @@ function HtmlWebSandbox() {
       {/* Editor Pane */}
       <div className="flex flex-col rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden shadow-sm">
         {/* Editor Top Bar */}
-        <div className="flex items-center justify-between px-4 py-2.5 bg-slate-100 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 bg-slate-100 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700">
           <div className="flex items-center gap-2">
             <button
               onClick={() => setActiveEditorTab('html')}
@@ -388,26 +552,30 @@ function HtmlWebSandbox() {
             </button>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 min-w-0">
             <select
-              aria-label="Charger un exemple de démonstration"
-              onChange={(e) => {
-                const idx = parseInt(e.target.value, 10);
-                if (HTML_PRESETS[idx]) {
-                  setHtmlCode(HTML_PRESETS[idx].html);
-                  setCssCode(HTML_PRESETS[idx].css);
-                }
-              }}
-              className="text-xs bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-md px-2 py-1 text-slate-700 dark:text-slate-300 cursor-pointer"
+              aria-label="Choisir un exemple HTML ou CSS"
+              value={selectedPreset}
+              onChange={(e) => loadPreset(Number(e.target.value))}
+              className="max-w-full sm:max-w-[240px] text-xs bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-md px-2 py-1.5 text-slate-700 dark:text-slate-300 cursor-pointer"
             >
-              {HTML_PRESETS.map((p, i) => (
-                <option key={i} value={i}>
-                  Exemple : {p.name}
-                </option>
-              ))}
+              <optgroup label={focus === 'css' ? 'CSS — premiers pas' : 'HTML — premiers pas'}>
+                {beginners.map((p, i) => <option key={i} value={i}>{i + 1}. {p.name}</option>)}
+              </optgroup>
+              {focus === 'html' && <optgroup label="Démonstrations plus élaborées">
+                {HTML_PRESETS.map((p, i) => <option key={i + beginners.length} value={i + beginners.length}>{p.name}</option>)}
+              </optgroup>}
             </select>
+            <button type="button" onClick={() => loadPreset(selectedPreset)} title="Restaurer le code HTML et CSS d'origine" className="inline-flex items-center gap-1 px-2 py-1.5 rounded-md border border-slate-300 dark:border-slate-700 text-xs text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700">
+              <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" /> Réinitialiser
+            </button>
           </div>
         </div>
+        {presets[selectedPreset]?.tip && <div className="px-3 py-2 text-xs leading-relaxed bg-amber-50 dark:bg-amber-950/30 text-amber-900 dark:text-amber-200 border-b border-amber-200 dark:border-amber-900">
+          <strong>À vous de jouer :</strong> {presets[selectedPreset].tip}
+          {focus === 'html' && <span className="block mt-0.5 text-[11px]">Le bac à sable ajoute automatiquement la structure de page (doctype, html, head et body). Écrivez ici le contenu du body.</span>}
+          {focus === 'css' && <span className="block mt-0.5 text-[11px]">Le HTML de départ est fourni. Modifiez les règles dans l’onglet Styles CSS et observez le résultat.</span>}
+        </div>}
 
         {/* Textarea Code Area */}
         <div className="relative flex-1 min-h-[290px]">
@@ -475,7 +643,7 @@ function HtmlWebSandbox() {
    ========================================================================= */
 
 function CssStudioSandbox() {
-  const [subTab, setSubTab] = useState<'boxmodel' | 'specificity'>('boxmodel');
+  const [subTab, setSubTab] = useState<'examples' | 'boxmodel' | 'specificity'>('examples');
   const [margin, setMargin] = useState(24);
   const [border, setBorder] = useState(8);
   const [padding, setPadding] = useState(20);
@@ -523,7 +691,11 @@ function CssStudioSandbox() {
   return (
     <div className="space-y-6">
       {/* Sub tabs */}
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
+        <button type="button" aria-pressed={subTab === 'examples'} onClick={() => setSubTab('examples')}
+          className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${subTab === 'examples' ? 'bg-sky-600 text-white shadow-md' : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'}`}>
+          <span className="flex items-center gap-2"><Code2 className="w-3.5 h-3.5" aria-hidden="true" /> Premiers pas CSS</span>
+        </button>
         <button
           onClick={() => setSubTab('boxmodel')}
           className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
@@ -553,7 +725,7 @@ function CssStudioSandbox() {
         </button>
       </div>
 
-      {subTab === 'boxmodel' ? (
+      {subTab === 'examples' ? <HtmlWebSandbox focus="css" /> : subTab === 'boxmodel' ? (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
           {/* Controls */}
           <div className="lg:col-span-4 bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-5">
