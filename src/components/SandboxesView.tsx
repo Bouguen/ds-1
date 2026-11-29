@@ -29,15 +29,15 @@ import {
 
 /** Contrôle visuel complémentaire partagé avec les exemples guidés et la bibliothèque. */
 function StudioPipelineInspector({language,code}:{language:LabTechnology;code:string}) {
-  return <details className="lg:col-span-2 rounded-2xl border border-sky-200 dark:border-sky-900 bg-white dark:bg-slate-900 p-4 shadow-sm">
+  return <details className="col-span-full rounded-2xl border border-sky-200 dark:border-sky-900 bg-white dark:bg-slate-900 p-4 shadow-sm">
     <summary className="cursor-pointer font-bold text-sm text-sky-800 dark:text-sky-200">Comparer le code indenté, l’analyse intermédiaire et le rendu Web</summary>
     <p className="mt-2 text-xs text-slate-600 dark:text-slate-300">Le code source reste intact : l’indentation sert uniquement à la lecture. Les rendus générés à titre pédagogique sont identifiés.</p>
-    <div className="mt-3 grid grid-cols-1 xl:grid-cols-2 gap-4 items-start">
+    <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
       <div className="min-w-0 overflow-auto max-h-[600px]">
         <h4 className="font-bold text-sm">1 · Code indenté</h4>
         <CodeBlock code={formatExampleCode(code,language)} language={language==='xhtml'||language==='xslt'?'xml':language}/>
       </div>
-      <CodeResultPreview language={language} code={code}/>
+      <CodeResultPreview language={language} code={code} webFirst={language==='html'||language==='css'}/>
     </div>
   </details>;
 }
@@ -524,11 +524,9 @@ function HtmlWebSandbox({ focus = 'html' }: { focus?: 'html' | 'css' } = {}) {
   }, [htmlCode, cssCode]);
 
   return (
-    <div className={`grid ${fullscreen ? 'fixed inset-4 z-50 bg-white dark:bg-slate-900 shadow-2xl rounded-2xl p-4' : 'grid-cols-1 lg:grid-cols-2 gap-6'}`}>
-      {/* Editor Pane */}
-      <div className="flex flex-col rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden shadow-sm">
-        {/* Editor Top Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 bg-slate-100 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700">
+    <div className={`grid grid-cols-1 sm:grid-cols-2 gap-3 items-start min-w-0 ${fullscreen ? 'fixed inset-2 sm:inset-4 z-50 bg-white dark:bg-slate-900 shadow-2xl rounded-2xl p-3 overflow-auto content-start' : ''}`}>
+      {/* Commandes communes : les deux panneaux commencent à la même hauteur. */}
+        <div className="col-span-full flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
           <div className="flex items-center gap-2">
             <button
               onClick={() => setActiveEditorTab('html')}
@@ -571,20 +569,25 @@ function HtmlWebSandbox({ focus = 'html' }: { focus?: 'html' | 'css' } = {}) {
             </button>
           </div>
         </div>
-        {presets[selectedPreset]?.tip && <div className="px-3 py-2 text-xs leading-relaxed bg-amber-50 dark:bg-amber-950/30 text-amber-900 dark:text-amber-200 border-b border-amber-200 dark:border-amber-900">
+        {presets[selectedPreset]?.tip && <div className="col-span-full px-3 py-2 text-xs leading-relaxed rounded-xl bg-amber-50 dark:bg-amber-950/30 text-amber-900 dark:text-amber-200 border border-amber-200 dark:border-amber-900">
           <strong>À vous de jouer :</strong> {presets[selectedPreset].tip}
           {focus === 'html' && <span className="block mt-0.5 text-[11px]">Le bac à sable ajoute automatiquement la structure de page (doctype, html, head et body). Écrivez ici le contenu du body.</span>}
           {focus === 'css' && <span className="block mt-0.5 text-[11px]">Le HTML de départ est fourni. Modifiez les règles dans l’onglet Styles CSS et observez le résultat.</span>}
         </div>}
 
+      {/* Editor Pane */}
+      <div className="min-w-0 flex flex-col rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden shadow-sm">
+        <div className="h-10 flex items-center px-3 bg-slate-100 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200">
+          <Code2 className="w-4 h-4 mr-2 shrink-0" aria-hidden="true" /> Code source {activeEditorTab === 'html' ? 'HTML' : 'CSS'}
+        </div>
         {/* Textarea Code Area */}
-        <div className="relative flex-1 min-h-[290px]">
+        <div className={'relative min-w-0 overflow-hidden '+(fullscreen ? 'h-[clamp(300px,65vh,900px)]' : 'h-[clamp(300px,52vh,560px)]')}>
           {activeEditorTab === 'html' ? (
             <textarea
               value={htmlCode}
               onChange={(e) => setHtmlCode(e.target.value)}
               placeholder="Saisissez votre code HTML ici..."
-              className="w-full h-full min-h-[290px] p-4 font-mono text-xs leading-relaxed bg-[#1e222b] text-orange-200 resize-none outline-none focus:ring-1 focus:ring-orange-500"
+              className="block w-full h-full min-h-0 overflow-auto p-3 sm:p-4 font-mono text-xs leading-relaxed bg-[#1e222b] text-orange-200 resize-none outline-none focus:ring-1 focus:ring-orange-500"
               spellCheck={false}
             />
           ) : (
@@ -592,7 +595,7 @@ function HtmlWebSandbox({ focus = 'html' }: { focus?: 'html' | 'css' } = {}) {
               value={cssCode}
               onChange={(e) => setCssCode(e.target.value)}
               placeholder="Saisissez votre code CSS ici..."
-              className="w-full h-full min-h-[290px] p-4 font-mono text-xs leading-relaxed bg-[#1e222b] text-sky-200 resize-none outline-none focus:ring-1 focus:ring-sky-500"
+              className="block w-full h-full min-h-0 overflow-auto p-3 sm:p-4 font-mono text-xs leading-relaxed bg-[#1e222b] text-sky-200 resize-none outline-none focus:ring-1 focus:ring-sky-500"
               spellCheck={false}
             />
           )}
@@ -600,11 +603,11 @@ function HtmlWebSandbox({ focus = 'html' }: { focus?: 'html' | 'css' } = {}) {
       </div>
 
       {/* Live Preview Pane */}
-      <div className="flex flex-col rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden shadow-sm">
-        <div className="flex items-center justify-between px-4 py-2.5 bg-slate-100 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-300">
+      <div className="min-w-0 flex flex-col rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden shadow-sm">
+        <div className="h-10 flex items-center justify-between gap-2 px-3 bg-slate-100 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-300">
           <div className="flex items-center gap-2">
             <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
-            <span>Rendu En Direct (Isolated Sandbox)</span>
+            <span>Page web · rendu en direct</span>
           </div>
           <div className="flex items-center gap-1.5">
             <button
@@ -624,16 +627,16 @@ function HtmlWebSandbox({ focus = 'html' }: { focus?: 'html' | 'css' } = {}) {
           </div>
         </div>
 
-        <div className="flex-1 min-h-[290px] bg-slate-50 dark:bg-slate-950">
+        <div className={'min-w-0 bg-white overflow-hidden '+(fullscreen ? 'h-[clamp(300px,65vh,900px)]' : 'h-[clamp(300px,52vh,560px)]')}>
           <iframe
             ref={iframeRef}
             title="Aperçu Web interactif"
             sandbox=""
-            className="w-full h-full min-h-[290px] border-none"
+            className="block w-full h-full min-h-0 bg-white border-none"
           />
         </div>
       </div>
-      <StudioPipelineInspector language="html" code={"<style>"+cssCode+"</style>"+htmlCode}/>
+      {!fullscreen && <StudioPipelineInspector language="html" code={"<style>"+cssCode+"</style>"+htmlCode}/>}
     </div>
   );
 }
