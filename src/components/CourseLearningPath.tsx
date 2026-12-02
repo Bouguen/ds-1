@@ -1,3 +1,4 @@
+import { LearningBridges } from './LearningBridges';
 import React, {useEffect, useMemo, useState} from 'react';
 import {ArrowRight, BookOpenCheck, CheckCircle2, CircleHelp, Code2, Lightbulb, RotateCcw, Target} from 'lucide-react';
 import {CodeBlock} from './CodeBlock';
@@ -98,6 +99,7 @@ export const CourseLearningPath:React.FC<Props>=({language,languageName,onOpenLa
           <div className="max-h-[420px] overflow-auto"><CodeBlock code={mission.code} language={mission.language}/></div>
         </details>
       </div>
+      <LearningBridges language={language} context={mission.title+" "+mission.task+" "+mission.code} practice/>
       <section aria-label="Question de compréhension" className="rounded-xl border border-slate-200 dark:border-slate-700 p-4 space-y-3">
         <h5 className="flex items-center gap-2 font-black text-sm text-slate-900 dark:text-white"><CircleHelp className="w-4 h-4 text-indigo-700 dark:text-indigo-300"/> Vérifier ma compréhension</h5>
         <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">{mission.question}</p>

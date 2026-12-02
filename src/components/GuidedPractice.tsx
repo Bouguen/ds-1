@@ -1,3 +1,4 @@
+import { LearningBridges } from './LearningBridges';
 import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, ArrowRight, BookOpen, Check, CheckCircle2, ClipboardCopy, Code2, Download, Eye, Maximize2, Minimize2, Pencil, RotateCcw, Search, Sparkles } from 'lucide-react';
 import { CodeBlock } from './CodeBlock';
@@ -280,6 +281,7 @@ export const GuidedPractice:React.FC<{language:LabTechnology}>=({language})=>{
           </div>
           {language==='xpath'&&<details className="rounded-xl border border-slate-200 dark:border-slate-700 p-3 text-xs"><summary className="cursor-pointer font-bold">Voir le XML utilisé pour les requêtes XPath</summary><pre className="mt-2 font-mono whitespace-pre-wrap break-all max-h-40 overflow-auto">{XML_SAMPLE}</pre></details>}
           <ExampleLearningGuide item={example}/>
+          <LearningBridges language={example.language} context={example.title+" "+example.category+" "+example.code} practice/>
         </div>}
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 dark:border-slate-800 pt-3">
           <p className="text-xs text-slate-600 dark:text-slate-300">La progression est déclarative : le site ne certifie pas automatiquement la réussite.</p>

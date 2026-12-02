@@ -1,3 +1,5 @@
+import { GUIDED_EXAMPLES } from '../data/examplesCatalog';
+import { LearningBridges } from './LearningBridges';
 import { SEMANTIC_EXAMPLES } from '../data/semanticHtml';
 import React, { useState, useEffect, useRef } from 'react';
 import katex from 'katex';
@@ -136,7 +138,7 @@ export const SandboxesView: React.FC<SandboxesViewProps> = ({
           </div>
           {mode==='studio' && <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 rounded-xl border border-sky-200 dark:border-sky-900 bg-sky-50 dark:bg-sky-950/25 p-3 sm:p-4">
             <div>
-              <p className="font-black text-sm text-slate-900 dark:text-slate-100">18 scénarios guidés pour ce langage</p>
+              <p className="font-black text-sm text-slate-900 dark:text-slate-100">{GUIDED_EXAMPLES[activeTool]?.length || 0} scénarios guidés pour ce langage</p>
               <p className="text-xs text-slate-600 dark:text-slate-300 mt-1">Débutant, intermédiaire et avancé : code modifiable, résultat à comparer, explications détaillées et exercices.</p>
             </div>
             <button type="button" onClick={()=>setViewMode('guide')} className="rounded-lg bg-sky-700 hover:bg-sky-800 text-white px-4 py-2.5 text-xs font-bold shrink-0">Explorer les exemples guidés</button>
@@ -150,6 +152,7 @@ export const SandboxesView: React.FC<SandboxesViewProps> = ({
           {mode==='studio' && activeTool === 'xpath' && <XPathExplorerLab />}
           {mode==='studio' && activeTool === 'xslt' && <XmlTransformationLab />}
           {mode==='guide' && <GuidedPractice language={activeTool} />}
+          {mode==='studio' && <LearningBridges language={activeTool} practice/>}
         </div>;
       })()}
     </div>

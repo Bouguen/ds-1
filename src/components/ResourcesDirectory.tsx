@@ -1,3 +1,4 @@
+import { BridgesDirectory } from './LearningBridges';
 import React, { useMemo, useState } from 'react';
 import { ArrowUpRight, BookOpenText, ExternalLink, Filter, Search, Wrench } from 'lucide-react';
 import { LANGUAGES_DATA } from '../data/languagesData';
@@ -73,7 +74,7 @@ const COLLECTIONS: Collection[] = [
 
 interface Props { initialLanguage?: string; onOpenLab: (id: string) => void; onOpenCourse: (id: LanguageId) => void; }
 export const ResourcesDirectory: React.FC<Props> = ({ initialLanguage, onOpenLab, onOpenCourse }) => {
-  const [display,setDisplay]=useState<'references'|'glossary'>('references');
+  const [display,setDisplay]=useState<'references'|'glossary'|'bridges'>('references');
   const [selected, setSelected] = useState<string>(initialLanguage || 'all');
   const [type, setType] = useState<'all' | ResourceItem['category']>('all');
   const [query, setQuery] = useState('');
@@ -102,8 +103,9 @@ export const ResourcesDirectory: React.FC<Props> = ({ initialLanguage, onOpenLab
         className={'rounded-xl px-4 py-2.5 text-sm font-bold border '+(display==='glossary'?'bg-sky-800 text-white border-sky-800':'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-sky-50 dark:hover:bg-slate-800')}>
         Glossaire interactif
       </button>
+      <button type="button" aria-pressed={display==='bridges'} onClick={()=>setDisplay('bridges')} className={'rounded-xl px-4 py-2.5 text-sm font-bold border '+(display==='bridges'?'bg-sky-800 text-white border-sky-800':'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200')}>Passerelles documentaires</button>
     </div>
-    {display==='glossary'?<GlossaryExplorer initialLanguage={initialLanguage} onOpenLab={onOpenLab} onOpenCourse={onOpenCourse}/>:<>
+    {display==='bridges'?<BridgesDirectory initialLanguage={initialLanguage}/>:display==='glossary'?<GlossaryExplorer initialLanguage={initialLanguage} onOpenLab={onOpenLab} onOpenCourse={onOpenCourse}/>:<>
     <section aria-label="Filtrer les ressources" className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 space-y-4">
       <div className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white"><Filter className="w-4 h-4" aria-hidden="true"/> Trouver une ressource</div>
       <div className="grid gap-3 sm:grid-cols-3">

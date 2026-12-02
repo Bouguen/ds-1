@@ -1,3 +1,4 @@
+import { LearningBridges } from './LearningBridges';
 import React, { useEffect, useState } from 'react';
 import { LEARNING_MISSIONS } from '../data/learningMissions';
 import { CourseLearningPath } from './CourseLearningPath';
@@ -235,6 +236,7 @@ export const LanguageCard: React.FC<LanguageCardProps> = ({ language, onOpenSand
                         {concept.term} :
                       </strong>
                       <span className="leading-relaxed">{concept.definition}</span>
+                      <LearningBridges language={language.id} context={concept.term}/>
                     </div>
                   </li>
                 ))}

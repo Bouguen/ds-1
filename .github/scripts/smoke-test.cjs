@@ -28,6 +28,11 @@ const fs = require('node:fs');
     }
     await page.locator('html').evaluate((el,d)=>el.classList.toggle('dark',d),initialDark);
     await page.locator('#html').getByRole('button',{name:'Fiche & Code'}).click();
+    // Passerelles : les liens sont contextualisés et ne quittent pas le portail.
+    const courseBridges=page.locator('#html [data-testid="learning-bridges"]').first();
+    await courseBridges.locator('summary').click();
+    assert(await courseBridges.locator('a[target="_blank"][rel="noopener noreferrer"]').count()>0,'Liens externes contextualisés');
+    await courseBridges.locator('summary').click();
     // Seven progressive learning paths are reachable directly from the homepage.
     assert.equal(await page.getByRole('button', {name:/Ouvrir le parcours de maîtrise/}).count(),7,'Sept parcours de maîtrise doivent être disponibles');
     await page.getByRole('button', {name:'Ouvrir le parcours de maîtrise HTML'}).click();
