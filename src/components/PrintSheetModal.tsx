@@ -44,7 +44,7 @@ export const PrintSheetModal: React.FC<PrintSheetModalProps> = ({ isOpen, onClos
         </div>
 
         {/* Printable Content Area */}
-        <div className="p-8 overflow-y-auto font-sans text-xs space-y-6 bg-white">
+        <div className="structura-paper p-4 sm:p-8 overflow-y-auto font-sans text-sm space-y-6 bg-white text-slate-900">
           {/* Header */}
           <div className="text-center border-b-2 border-slate-900 pb-4">
             <h1 className="text-2xl font-black uppercase tracking-tight text-slate-900">
@@ -53,13 +53,13 @@ export const PrintSheetModal: React.FC<PrintSheetModalProps> = ({ isOpen, onClos
             <p className="text-sm font-serif text-slate-700 italic mt-1">
               Fiche de Synthèse & Mémento Pédagogique &bull; Révision Devoir Surveillé (DS)
             </p>
-            <p className="text-[10px] text-slate-500 mt-1">
+            <p className="text-xs text-slate-500 mt-1">
               Ressource éducative par N. ELM &bull; Édition 2025/2026
             </p>
           </div>
 
           {/* Grid of Languages */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-4">
             {LANGUAGES_DATA.map((lang) => (
               <div
                 key={lang.id}
@@ -70,23 +70,23 @@ export const PrintSheetModal: React.FC<PrintSheetModalProps> = ({ isOpen, onClos
                   <div className="flex items-center gap-1.5">
                     <span className="text-lg">{lang.icon}</span>
                     <span className="font-bold text-sm text-slate-900">{lang.name}</span>
-                    <span className="text-[10px] font-mono text-slate-500">({lang.year})</span>
+                    <span className="text-xs font-mono text-slate-500">({lang.year})</span>
                   </div>
-                  <span className="text-[9px] font-mono uppercase bg-slate-200 px-1.5 py-0.5 rounded">
+                  <span className="text-xs font-mono uppercase bg-slate-200 px-1.5 py-0.5 rounded">
                     {lang.creator}
                   </span>
                 </div>
 
-                <p className="text-[11px] text-slate-700 leading-snug">
+                <p className="text-sm text-slate-700 leading-snug">
                   {lang.tagline}
                 </p>
 
                 {/* Key Concepts */}
                 <div>
-                  <div className="font-bold text-[10px] uppercase tracking-wider text-slate-900 mb-1">
+                  <div className="font-bold text-xs uppercase tracking-wider text-slate-900 mb-1">
                     Concepts Clés à retenir :
                   </div>
-                  <ul className="space-y-0.5 text-[10px] text-slate-800 pl-3 list-disc">
+                  <ul className="space-y-0.5 text-xs text-slate-800 pl-3 list-disc">
                     {lang.keyConcepts.slice(0, 3).map((c, i) => (
                       <li key={i}>
                         <strong>{c.term}</strong>: {c.definition.slice(0, 80)}...
@@ -97,7 +97,7 @@ export const PrintSheetModal: React.FC<PrintSheetModalProps> = ({ isOpen, onClos
 
                 {/* Common Pitfall */}
                 {lang.commonPitfalls[0] && (
-                  <div className="p-1.5 rounded bg-amber-50 border border-amber-200 text-[10px] text-amber-900">
+                  <div className="p-1.5 rounded bg-amber-50 border border-amber-200 text-xs text-amber-900">
                     <strong>⚠️ Piège DS : </strong>
                     {lang.commonPitfalls[0].problem}
                   </div>
@@ -107,7 +107,7 @@ export const PrintSheetModal: React.FC<PrintSheetModalProps> = ({ isOpen, onClos
           </div>
 
           {/* Footer of sheet */}
-          <div className="border-t border-slate-300 pt-3 text-[10px] text-slate-500 flex justify-between items-center">
+          <div className="border-t border-slate-300 pt-3 text-xs text-slate-500 flex justify-between items-center">
             <span>Structura &bull; https://nouredelm.github.io/ds-fiche/</span>
             <span>Document imprimable pour révision académique</span>
           </div>

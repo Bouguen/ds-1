@@ -31,9 +31,9 @@ export const CodeBlock: React.FC<CodeBlockProps> = ({
   const lines = code.trim().split('\n');
 
   return (
-    <div className="rounded-xl overflow-hidden border border-slate-700/60 bg-[#1e222b] shadow-md my-4">
+    <div className="structura-code rounded-xl min-w-0 overflow-hidden border border-slate-700/60 bg-[#1e222b] shadow-md my-4">
       {/* Code Header Bar */}
-      <div className="flex items-center justify-between px-4 py-2 bg-[#171a21] border-b border-slate-800 text-xs text-slate-400">
+      <div className="flex flex-wrap gap-2 items-center justify-between px-4 py-2 bg-[#171a21] border-b border-slate-800 text-xs text-slate-400">
         <div className="flex items-center gap-2 font-mono">
           <div className="flex items-center gap-1.5 mr-2">
             <span className="w-2.5 h-2.5 rounded-full bg-rose-500/80 inline-block" />
@@ -80,13 +80,13 @@ export const CodeBlock: React.FC<CodeBlockProps> = ({
       </div>
 
       {/* Code Body */}
-      <div className="overflow-x-auto p-4 text-[13px] leading-relaxed font-mono text-slate-200">
+      <div className="overflow-x-auto p-4 text-sm leading-relaxed font-mono text-slate-200">
         <table className="w-full border-collapse">
           <tbody>
             {lines.map((line, idx) => (
               <tr key={idx} className="hover:bg-slate-800/40">
                 {showLineNumbers && (
-                  <td className="pr-4 select-none text-right text-slate-600 font-mono text-[11px] w-8 align-top">
+                  <td className="pr-4 select-none text-right text-slate-400 font-mono text-xs w-8 align-top">
                     {idx + 1}
                   </td>
                 )}
@@ -132,7 +132,7 @@ function escapeHtml(str: string): string {
 function sanitizeAndHighlightMarkup(line: string): string {
   let escaped = escapeHtml(line);
   // Comments
-  escaped = escaped.replace(/(&lt;!--.*?--&gt;)/g, '<span class="text-slate-500 italic">$1</span>');
+  escaped = escaped.replace(/(&lt;!--.*?--&gt;)/g, '<span class="text-slate-400 italic">$1</span>');
   // Tags
   escaped = escaped.replace(/(&lt;\/?[a-zA-Z0-9:-]+)/g, '<span class="text-rose-400 font-semibold">$1</span>');
   escaped = escaped.replace(/(&gt;)/g, '<span class="text-rose-400 font-semibold">$1</span>');
@@ -159,14 +159,14 @@ function highlightLatex(line: string): string {
   // Math mode
   escaped = escaped.replace(/(\$.*?\$)/g, '<span class="text-amber-300 font-medium">$1</span>');
   // Comments
-  escaped = escaped.replace(/(%.*)$/g, '<span class="text-slate-500 italic">$1</span>');
+  escaped = escaped.replace(/(%.*)$/g, '<span class="text-slate-400 italic">$1</span>');
   return escaped;
 }
 
 function highlightCss(line: string): string {
   let escaped = escapeHtml(line);
   // Comments
-  escaped = escaped.replace(/(\/\*.*?\*\/)/g, '<span class="text-slate-500 italic">$1</span>');
+  escaped = escaped.replace(/(\/\*.*?\*\/)/g, '<span class="text-slate-400 italic">$1</span>');
   // Selectors
   escaped = escaped.replace(/(^[^{]+)(?=\{)/g, '<span class="text-sky-300 font-semibold">$1</span>');
   // Properties and values

@@ -1,3 +1,4 @@
+import { SEMANTIC_EXAMPLES } from '../data/semanticHtml';
 import React, { useState, useEffect, useRef } from 'react';
 import katex from 'katex';
 import { LanguageId } from '../types';
@@ -70,16 +71,16 @@ export const SandboxesView: React.FC<SandboxesViewProps> = ({
   };
 
   const tools = orderByLanguage([
-    { id: 'html' as LanguageId, name: 'HTML5', icon: '🌐', label: 'Web Studio', color: 'bg-orange-500', text: 'text-orange-500' },
-    { id: 'css' as LanguageId, name: 'CSS3', icon: '🎨', label: 'Box Model & Style', color: 'bg-sky-500', text: 'text-sky-500' },
-    { id: 'xml' as LanguageId, name: 'XML', icon: '📦', label: 'Validateur & Arbre', color: 'bg-amber-500', text: 'text-amber-500' },
-    { id: 'json' as LanguageId, name: 'JSON', icon: '🧩', label: 'Validateur & Arbre', color: 'bg-emerald-600', text: 'text-emerald-600' },
-    { id: 'markdown' as LanguageId, name: 'Markdown', icon: '📝', label: 'Éditeur & KaTeX', color: 'bg-purple-600', text: 'text-purple-600' },
-    { id: 'latex' as LabTechnology, name: 'LaTeX', icon: '🔢', label: 'Equation Lab', color: 'bg-pink-600', text: 'text-pink-600' },
-    { id: 'yaml' as LabTechnology, name: 'YAML', icon: '⚙️', label: 'Config & Indentation', color: 'bg-teal-600', text: 'text-teal-600' },
-    { id: 'xhtml' as LabTechnology, name: 'XHTML', icon: '🧱', label: 'Syntaxe XML', color: 'bg-rose-600', text: 'text-rose-600' },
-    { id: 'dtd' as LabTechnology, name: 'DTD', icon: '📐', label: 'Grammaire XML', color: 'bg-indigo-600', text: 'text-indigo-600' },
-    { id: 'entities' as LabTechnology, name: 'Entités', icon: '🔣', label: 'Références XML', color: 'bg-violet-600', text: 'text-violet-600' },
+    { id: 'html' as LanguageId, name: 'HTML5', icon: '🌐', label: 'Web Studio', color: 'bg-orange-700', text: 'text-orange-500' },
+    { id: 'css' as LanguageId, name: 'CSS3', icon: '🎨', label: 'Box Model & Style', color: 'bg-sky-700', text: 'text-sky-500' },
+    { id: 'xml' as LanguageId, name: 'XML', icon: '📦', label: 'Validateur & Arbre', color: 'bg-amber-800', text: 'text-amber-500' },
+    { id: 'json' as LanguageId, name: 'JSON', icon: '🧩', label: 'Validateur & Arbre', color: 'bg-emerald-700', text: 'text-emerald-600' },
+    { id: 'markdown' as LanguageId, name: 'Markdown', icon: '📝', label: 'Éditeur & KaTeX', color: 'bg-purple-700', text: 'text-purple-600' },
+    { id: 'latex' as LabTechnology, name: 'LaTeX', icon: '🔢', label: 'Equation Lab', color: 'bg-pink-700', text: 'text-pink-600' },
+    { id: 'yaml' as LabTechnology, name: 'YAML', icon: '⚙️', label: 'Config & Indentation', color: 'bg-teal-700', text: 'text-teal-600' },
+    { id: 'xhtml' as LabTechnology, name: 'XHTML', icon: '🧱', label: 'Syntaxe XML', color: 'bg-rose-700', text: 'text-rose-600' },
+    { id: 'dtd' as LabTechnology, name: 'DTD', icon: '📐', label: 'Grammaire XML', color: 'bg-indigo-700', text: 'text-indigo-600' },
+    { id: 'entities' as LabTechnology, name: 'Entités', icon: '🔣', label: 'Références XML', color: 'bg-violet-700', text: 'text-violet-600' },
     { id: 'xpath' as LabTechnology, name: 'XPath', icon: '🔎', label: 'Requêtes XML', color: 'bg-cyan-700', text: 'text-cyan-700' },
     { id: 'xslt' as LabTechnology, name: 'XSLT', icon: '🔄', label: 'Transformations', color: 'bg-fuchsia-700', text: 'text-fuchsia-700' },
   ]);
@@ -103,7 +104,7 @@ export const SandboxesView: React.FC<SandboxesViewProps> = ({
               >
                 <span>{tool.icon}</span>
                 <span translate="no" className="notranslate">{tool.name}</span>
-                <span className={`text-[10px] hidden md:inline opacity-80 ${isActive ? 'text-white' : 'text-slate-400'}`}>
+                <span className={`text-[10px] hidden md:inline ${isActive ? 'text-white' : 'text-slate-600 dark:text-slate-300'}`}>
                   ({tool.label})
                 </span>
               </button>
@@ -138,7 +139,7 @@ export const SandboxesView: React.FC<SandboxesViewProps> = ({
               <p className="font-black text-sm text-slate-900 dark:text-slate-100">18 scénarios guidés pour ce langage</p>
               <p className="text-xs text-slate-600 dark:text-slate-300 mt-1">Débutant, intermédiaire et avancé : code modifiable, résultat à comparer, explications détaillées et exercices.</p>
             </div>
-            <button type="button" onClick={()=>setViewMode('guide')} className="rounded-lg bg-sky-700 hover:bg-sky-800 text-white px-4 py-2.5 text-xs font-bold shrink-0">Explorer les 18 exemples guidés</button>
+            <button type="button" onClick={()=>setViewMode('guide')} className="rounded-lg bg-sky-700 hover:bg-sky-800 text-white px-4 py-2.5 text-xs font-bold shrink-0">Explorer les exemples guidés</button>
           </div>}
           {mode==='studio' && activeTool === 'html' && <HtmlWebSandbox key="html" />}
           {mode==='studio' && activeTool === 'css' && <CssStudioSandbox />}
@@ -524,9 +525,35 @@ function buildWebSandboxDocument(html: string, css: string): string {
 </html>`;
 }
 
+function SemanticTree({source}:{source:string}) {
+  const meanings:Record<string,string> = {body:'Corps du document',header:'Introduction du document ou de la section',nav:'Navigation principale',main:'Contenu dominant',article:'Composition autonome',section:'Regroupement thématique',aside:'Contenu complémentaire',footer:'Informations de fin',figure:'Contenu autonome illustratif',figcaption:'Légende de figure',time:'Date ou heure',details:'Contenu dépliable',summary:'Libellé de divulgation',search:'Contrôles de recherche',div:'Conteneur générique',span:'Conteneur générique en ligne',strong:'Importance',em:'Accentuation',data:'Valeur machine',meter:'Mesure bornée',progress:'Avancement',address:'Coordonnées de contact',mark:'Pertinence contextuelle'};
+  const doc = new DOMParser().parseFromString(source,'text/html');
+  const nodes:{tag:string;depth:number;id:string}[]=[];
+  function walk(el:Element,depth:number,id:string) {
+    if(nodes.length>=200 || depth>30)return;
+    const tag=el.localName;
+    if(['script','style','template'].includes(tag))return;
+    nodes.push({tag,depth,id});
+    Array.from(el.children).forEach((child,i)=>walk(child,depth+1,id+'.'+i));
+  }
+  walk(doc.body,0,'body');
+  const [selected,setSelected]=useState('body');
+  const node=nodes.find(n=>n.id===selected)||nodes[0];
+  return <details className="col-span-full rounded-2xl border border-orange-200 dark:border-orange-900 bg-white dark:bg-slate-900 p-4">
+    <summary className="cursor-pointer text-sm font-bold text-orange-800 dark:text-orange-200">Explorer la structure sémantique HTML</summary>
+    <p className="text-xs mt-2 text-slate-600 dark:text-slate-300">Arbre des éléments du corps après analyse HTML, mis à jour avec le code. Ce n’est pas l’arbre d’accessibilité réel ni un validateur. Les éléments génériques restent visibles.</p>
+    <div className="grid sm:grid-cols-2 gap-3 mt-3">
+      <div className="max-h-80 overflow-auto font-mono text-xs">{nodes.map(n=><div key={n.id} style={{paddingLeft:Math.min(n.depth,12)*12}}><button type="button" aria-pressed={node?.id===n.id} onClick={()=>setSelected(n.id)} className={'px-2 py-1 rounded text-left '+(node?.id===n.id?'bg-orange-700 text-white':'hover:bg-slate-100 dark:hover:bg-slate-800')}>{'<'+n.tag+'>'}</button></div>)}</div>
+      <div aria-live="polite" className="rounded-lg bg-slate-100 dark:bg-slate-800 p-3 text-sm"><strong>{node?'<'+node.tag+'>':''}</strong><p className="mt-2">{node?(meanings[node.tag]||(/^h[1-6]$/.test(node.tag)?'Titre de niveau '+node.tag[1]:'Élément HTML : consulter le standard pour son rôle.')):''}</p><a className="underline text-sky-700 dark:text-sky-300 block mt-3" href="https://html.spec.whatwg.org/multipage/" target="_blank" rel="noreferrer">HTML Living Standard</a></div>
+    </div>
+    {nodes.length>=200&&<p className="text-xs">Aperçu limité aux 200 premiers éléments.</p>}
+  </details>;
+}
+
 function HtmlWebSandbox({ focus = 'html' }: { focus?: 'html' | 'css' } = {}) {
   const beginners = focus === 'css' ? CSS_BEGINNER_PRESETS : HTML_BEGINNER_PRESETS;
-  const presets = focus === 'css' ? beginners : [...beginners, ...HTML_PRESETS];
+  const semanticPresets: WebPreset[] = SEMANTIC_EXAMPLES.map(e => ({name:e.title, html:e.code, css:'', tip:e.explanation+' '+e.challenge}));
+  const presets = focus === 'css' ? beginners : [...beginners, ...HTML_PRESETS, ...semanticPresets];
   const [selectedPreset, setSelectedPreset] = useState(0);
   const [htmlCode, setHtmlCode] = useState(presets[0].html);
   const [cssCode, setCssCode] = useState(presets[0].css);
@@ -562,7 +589,7 @@ function HtmlWebSandbox({ focus = 'html' }: { focus?: 'html' | 'css' } = {}) {
               onClick={() => setActiveEditorTab('html')}
               className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
                 activeEditorTab === 'html'
-                  ? 'bg-orange-500 text-white shadow-sm'
+                  ? 'bg-orange-700 text-white shadow-sm'
                   : 'text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
               }`}
             >
@@ -572,7 +599,7 @@ function HtmlWebSandbox({ focus = 'html' }: { focus?: 'html' | 'css' } = {}) {
               onClick={() => setActiveEditorTab('css')}
               className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
                 activeEditorTab === 'css'
-                  ? 'bg-sky-500 text-white shadow-sm'
+                  ? 'bg-sky-700 text-white shadow-sm'
                   : 'text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
               }`}
             >
@@ -593,6 +620,7 @@ function HtmlWebSandbox({ focus = 'html' }: { focus?: 'html' | 'css' } = {}) {
               {focus === 'html' && <optgroup label="Démonstrations plus élaborées">
                 {HTML_PRESETS.map((p, i) => <option key={i + beginners.length} value={i + beginners.length}>{p.name}</option>)}
               </optgroup>}
+              {focus === 'html' && <optgroup label="HTML — balisage sémantique">{semanticPresets.map((p,i)=><option key={'semantic-'+i} value={beginners.length+HTML_PRESETS.length+i}>{p.name}</option>)}</optgroup>}
             </select>
             <button type="button" onClick={() => loadPreset(selectedPreset)} title="Restaurer le code HTML et CSS d'origine" className="inline-flex items-center gap-1 px-2 py-1.5 rounded-md border border-slate-300 dark:border-slate-700 text-xs text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700">
               <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" /> Réinitialiser
@@ -668,6 +696,7 @@ function HtmlWebSandbox({ focus = 'html' }: { focus?: 'html' | 'css' } = {}) {
           />
         </div>
       </div>
+      {!fullscreen && focus==='html' && <SemanticTree source={htmlCode}/>}
       {!fullscreen && <StudioPipelineInspector language="html" code={isCompleteHtml(htmlCode) ? buildWebSandboxDocument(htmlCode, cssCode) : "<style>"+cssCode+"</style>"+htmlCode}/>}
     </div>
   );
@@ -728,14 +757,14 @@ function CssStudioSandbox() {
       {/* Sub tabs */}
       <div className="flex flex-wrap items-center gap-2">
         <button type="button" aria-pressed={subTab === 'examples'} onClick={() => setSubTab('examples')}
-          className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${subTab === 'examples' ? 'bg-sky-600 text-white shadow-md' : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'}`}>
+          className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${subTab === 'examples' ? 'bg-sky-700 text-white shadow-md' : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'}`}>
           <span className="flex items-center gap-2"><Code2 className="w-3.5 h-3.5" aria-hidden="true" /> Premiers pas CSS</span>
         </button>
         <button
           onClick={() => setSubTab('boxmodel')}
           className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
             subTab === 'boxmodel'
-              ? 'bg-sky-600 text-white shadow-md shadow-sky-600/25'
+              ? 'bg-sky-700 text-white shadow-md shadow-sky-600/25'
               : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100'
           }`}
         >
@@ -749,7 +778,7 @@ function CssStudioSandbox() {
           onClick={() => setSubTab('specificity')}
           className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
             subTab === 'specificity'
-              ? 'bg-sky-600 text-white shadow-md shadow-sky-600/25'
+              ? 'bg-sky-700 text-white shadow-md shadow-sky-600/25'
               : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100'
           }`}
         >
@@ -774,14 +803,14 @@ function CssStudioSandbox() {
             {/* Box Sizing Toggle */}
             <div>
               <label className="text-xs font-semibold text-slate-600 dark:text-slate-400 block mb-2">
-                Propriété CSS <code className="text-sky-600 font-bold">box-sizing</code> :
+                Propriété CSS <code className="text-sky-800 dark:text-sky-200 font-bold">box-sizing</code> :
               </label>
               <div className="grid grid-cols-2 gap-2">
                 <button
                   onClick={() => setBoxSizing('border-box')}
                   className={`px-3 py-2 text-xs font-bold rounded-xl border transition-all cursor-pointer ${
                     boxSizing === 'border-box'
-                      ? 'bg-sky-600 text-white border-sky-600 shadow-sm'
+                      ? 'bg-sky-700 text-white border-sky-600 shadow-sm'
                       : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-transparent hover:bg-slate-200'
                   }`}
                 >
@@ -925,7 +954,7 @@ function CssStudioSandbox() {
 
                   {/* Content Box (Core) */}
                   <div
-                    className="rounded bg-sky-500 text-white shadow-md flex flex-col items-center justify-center font-mono font-bold text-xs transition-all duration-150"
+                    className="rounded bg-sky-700 text-white shadow-md flex flex-col items-center justify-center font-mono font-bold text-xs transition-all duration-150"
                     style={{ width: `${contentWidth}px`, height: `${contentHeight}px` }}
                   >
                     <span>content</span>
@@ -1100,12 +1129,12 @@ function XmlDedicatedSandbox() {
         <div className="flex items-center justify-between px-4 py-2.5 bg-slate-100 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-300">
           <span>Vérificateur de Bien-Formation & Conversion</span>
           {isValid ? (
-            <span className="flex items-center gap-1 text-emerald-600 font-bold text-xs">
+            <span className="flex items-center gap-1 text-emerald-800 dark:text-emerald-200 font-bold text-xs">
               <CheckCircle2 className="w-3.5 h-3.5" />
               <span>Document Bien Formé</span>
             </span>
           ) : (
-            <span className="flex items-center gap-1 text-rose-600 font-bold text-xs">
+            <span className="flex items-center gap-1 text-rose-800 dark:text-rose-200 font-bold text-xs">
               <AlertTriangle className="w-3.5 h-3.5" />
               <span>Erreur Syntaxe</span>
             </span>
@@ -1247,12 +1276,12 @@ function JsonDedicatedSandbox() {
         <div className="flex items-center justify-between px-4 py-2.5 bg-slate-100 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-300">
           <span>Arborescence des Objets & Types</span>
           {isValid ? (
-            <span className="flex items-center gap-1 text-emerald-600 font-bold text-xs">
+            <span className="flex items-center gap-1 text-emerald-800 dark:text-emerald-200 font-bold text-xs">
               <CheckCircle2 className="w-3.5 h-3.5" />
               <span>JSON Valide</span>
             </span>
           ) : (
-            <span className="flex items-center gap-1 text-rose-600 font-bold text-xs">
+            <span className="flex items-center gap-1 text-rose-800 dark:text-rose-200 font-bold text-xs">
               <AlertTriangle className="w-3.5 h-3.5" />
               <span>Erreur JSON</span>
             </span>
@@ -1264,7 +1293,7 @@ function JsonDedicatedSandbox() {
             <div className="p-4 rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900 text-rose-700 dark:text-rose-300 text-xs font-mono">
               <strong>Erreur de syntaxe JSON :</strong>
               <div className="mt-2 text-[11px]">{errorMessage}</div>
-              <p className="mt-2 text-[10px] text-rose-600">
+              <p className="mt-2 text-xs text-rose-800 dark:text-rose-200">
                 Vérifiez les guillemets doubles obligatoires sur les clés et l'absence de virgules finales traînantes !
               </p>
             </div>
@@ -1288,21 +1317,21 @@ function JsonDedicatedSandbox() {
 // Simple recursive JSON tree viewer
 function JsonTreeViewer({ data, name }: { data: unknown; name?: string }) {
   if (data === null) {
-    return <div>{name && <span className="text-sky-400">{name}: </span>}<span className="text-slate-400">null</span></div>;
+    return <div>{name && <span className="text-sky-800 dark:text-sky-200">{name}: </span>}<span className="text-slate-700 dark:text-slate-200">null</span></div>;
   }
   if (typeof data === 'boolean') {
-    return <div>{name && <span className="text-sky-400">{name}: </span>}<span className="text-purple-400 font-bold">{String(data)}</span></div>;
+    return <div>{name && <span className="text-sky-800 dark:text-sky-200">{name}: </span>}<span className="text-purple-800 dark:text-purple-200 font-bold">{String(data)}</span></div>;
   }
   if (typeof data === 'number') {
-    return <div>{name && <span className="text-sky-400">{name}: </span>}<span className="text-amber-400 font-bold">{data}</span></div>;
+    return <div>{name && <span className="text-sky-800 dark:text-sky-200">{name}: </span>}<span className="text-amber-800 dark:text-amber-200 font-bold">{data}</span></div>;
   }
   if (typeof data === 'string') {
-    return <div>{name && <span className="text-sky-400">{name}: </span>}<span className="text-emerald-400">&quot;{data}&quot;</span></div>;
+    return <div>{name && <span className="text-sky-800 dark:text-sky-200">{name}: </span>}<span className="text-emerald-800 dark:text-emerald-200">&quot;{data}&quot;</span></div>;
   }
   if (Array.isArray(data)) {
     return (
       <div className="pl-3 border-l border-slate-300 dark:border-slate-700 my-1">
-        <div className="text-blue-400 font-semibold">{name ? `${name}: ` : ''}[Array {data.length}]</div>
+        <div className="text-blue-800 dark:text-blue-200 font-semibold">{name ? `${name}: ` : ''}[Array {data.length}]</div>
         {data.map((item, idx) => (
           <JsonTreeViewer key={idx} data={item} name={`[${idx}]`} />
         ))}
@@ -1312,7 +1341,7 @@ function JsonTreeViewer({ data, name }: { data: unknown; name?: string }) {
   if (typeof data === 'object') {
     return (
       <div className="pl-3 border-l border-slate-300 dark:border-slate-700 my-1">
-        <div className="text-slate-500 font-semibold">{name ? `${name}: ` : ''}&#123;Object&#125;</div>
+        <div className="text-slate-700 dark:text-slate-200 font-semibold">{name ? `${name}: ` : ''}&#123;Object&#125;</div>
         {Object.entries(data as Record<string, unknown>).map(([key, val]) => (
           <JsonTreeViewer key={key} data={val} name={key} />
         ))}
@@ -1514,7 +1543,7 @@ function MarkdownSandbox() {
             <FileCode className="w-4 h-4 text-purple-600" />
             <span>Rendu Formaté & Mathématiques (KaTeX)</span>
           </div>
-          <span className="text-[11px] text-slate-400 font-mono">{charCount} caractères</span>
+          <span className="text-xs text-slate-600 dark:text-slate-300 font-mono">{charCount} caractères</span>
         </div>
 
         <div
@@ -1655,7 +1684,7 @@ function LatexLabSandbox() {
 
           <div className="flex-1 flex flex-col items-center justify-center p-8 bg-slate-50 dark:bg-slate-950/50 min-h-[300px] overflow-x-auto">
             {error ? (
-              <div className="text-center p-4 text-rose-500 font-mono text-xs bg-rose-50 dark:bg-rose-950/30 rounded-xl border border-rose-200 dark:border-rose-900">
+              <div className="text-center p-4 text-rose-800 dark:text-rose-200 font-mono text-sm bg-rose-50 dark:bg-rose-950/30 rounded-xl border border-rose-200 dark:border-rose-900">
                 <AlertTriangle className="w-5 h-5 mx-auto mb-2" />
                 {error}
               </div>

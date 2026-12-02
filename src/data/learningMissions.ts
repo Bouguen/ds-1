@@ -1,3 +1,4 @@
+import { SEMANTIC_MISSIONS } from './semanticHtml';
 import type {LanguageId} from '../types';
 
 export type MissionLevel = 'Débutant' | 'Intermédiaire' | 'Avancé';
@@ -545,4 +546,6 @@ export const LEARNING_MISSIONS:LearningMission[] = [
     "answer": 1,
     "reason": "La grammaire YAML décrit le format, pas toutes les contraintes métier."
   }
+,
+  ...SEMANTIC_MISSIONS
 ];

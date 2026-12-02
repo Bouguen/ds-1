@@ -9,6 +9,25 @@ const fs = require('node:fs');
   page.on('pageerror', error => errors.push(error.message));
   try {
     await page.goto('http://127.0.0.1:4173/', { waitUntil: 'networkidle' });
+
+    // Accessibility regression: actual text/background pairs, both themes.
+    const courses=page.locator('article.structura-course');
+    assert.equal(await courses.count(),7,'Les sept fiches sont présentes');
+    const boxes=await courses.evaluateAll(els=>els.map(e=>({x:e.getBoundingClientRect().x,width:e.getBoundingClientRect().width,y:e.getBoundingClientRect().y,height:e.getBoundingClientRect().height})));
+    assert(boxes.every(b=>Math.abs(b.x-boxes[0].x)<2 && Math.abs(b.width-boxes[0].width)<2),'Chaque langage occupe une colonne entière');
+    assert(boxes.every((b,i)=>i===0||b.y>=boxes[i-1].y+boxes[i-1].height),'Les fiches sont empilées sans chevauchement');
+    await page.locator('#html').getByRole('button',{name:/Pièges à Éviter/}).click();
+    const initialDark=await page.locator('html').evaluate(el=>el.classList.contains('dark'));
+    for(const dark of [false,true]) {
+      await page.locator('html').evaluate((el,d)=>el.classList.toggle('dark',d),dark);
+      const ratios=await page.locator('#html .structura-example-bad, #html .structura-example-good').evaluateAll(els=>{
+        const lum=c=>{const v=c.match(/[0-9.]+/g).slice(0,3).map(n=>Number(n)/255).map(n=>n<=0.04045?n/12.92:Math.pow((n+0.055)/1.055,2.4));return 0.2126*v[0]+0.7152*v[1]+0.0722*v[2]};
+        return els.flatMap(el=>[el,...el.querySelectorAll('code,span')].map(child=>{const a=lum(getComputedStyle(child).color),b=lum(getComputedStyle(el).backgroundColor);return (Math.max(a,b)+0.05)/(Math.min(a,b)+0.05)}));
+      });
+      assert(ratios.length>=4&&ratios.every(r=>r>=4.5),'Contraste des exemples >=4,5:1 en mode '+(dark?'sombre':'clair')+' : '+ratios);
+    }
+    await page.locator('html').evaluate((el,d)=>el.classList.toggle('dark',d),initialDark);
+    await page.locator('#html').getByRole('button',{name:'Fiche & Code'}).click();
     // Seven progressive learning paths are reachable directly from the homepage.
     assert.equal(await page.getByRole('button', {name:/Ouvrir le parcours de maîtrise/}).count(),7,'Sept parcours de maîtrise doivent être disponibles');
     await page.getByRole('button', {name:'Ouvrir le parcours de maîtrise HTML'}).click();
@@ -19,21 +38,21 @@ const fs = require('node:fs');
     await page.getByRole('button', {name:'Vérifier ma réponse'}).click();
     await page.getByText('Bonne réponse.').waitFor();
     await page.getByRole('button', {name:'Marquer cette mission réalisée'}).click();
-    await page.getByText('1/3 étapes déclarées réalisées').waitFor();
+    await page.getByText('1/8 étapes déclarées réalisées').waitFor();
     await page.getByRole('button', {name:/Intermédiaire.*Concevoir un formulaire accessible/}).click();
     await page.getByRole('heading', {name:'Concevoir un formulaire accessible'}).waitFor();
-    await page.locator('#html').getByRole('button', {name:'Parcours de maîtrise (3)', exact:true}).click();
+    await page.locator('#html').getByRole('button', {name:'Parcours de maîtrise (8)', exact:true}).click();
     await page.getByRole('button', {name:'Fiche & Code'}).first().click();
     const conceptsToggle = page.getByRole('button', {name:/Concepts Clés/}).first();
     await conceptsToggle.click();
     assert.equal(await conceptsToggle.getAttribute('aria-expanded'),'false','Le panneau de concepts est accessible au clavier');
     await page.reload({waitUntil:'networkidle'});
     await page.getByRole('button', {name:'Ouvrir le parcours de maîtrise HTML'}).click();
-    await page.getByText('1/3 étapes déclarées réalisées').waitFor();
+    await page.getByText('1/8 étapes déclarées réalisées').waitFor();
 
-    await page.getByRole('button', { name: '358 exemples' }).click();
+    await page.getByRole('button', { name: '389 exemples' }).click();
     await page.getByRole('heading', { name: "Bibliothèque d'exemples" }).waitFor();
-    await page.getByText('358 exemples trouvés').waitFor();
+    await page.getByText('389 exemples trouvés').waitFor();
     const language = page.getByRole('combobox', { name: 'Langage' });
     await language.selectOption('xpath');
     await page.getByText('33 exemples trouvés').waitFor();
@@ -67,7 +86,7 @@ const fs = require('node:fs');
     await page.getByRole('button', { name: /Boutique : entité interne/ }).first().click();
     assert((await page.getByTestId('example-code-panel').locator('tr').count()) >= 5,'La DTD interne et les entités doivent être indentées');
     await language.selectOption('all');
-    await page.getByText('358 exemples trouvés').waitFor();
+    await page.getByText('389 exemples trouvés').waitFor();
     await page.setViewportSize({width:390,height:844});
     assert(await page.getByTestId('example-workspace').isVisible(), 'La fiche exemples doit rester accessible sur mobile');
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 2), 'Pas de débordement mobile sur les exemples');
@@ -133,7 +152,7 @@ const fs = require('node:fs');
     await page.getByRole('button', { name: 'Retour à l’accueil — Langages de structuration de contenus' }).click();
     await page.getByRole('heading', { name: 'Du document éditorial à l’échange de données' }).waitFor();
     await page.waitForFunction(()=>scrollY<20,null,{timeout:8000});
-    await mainNav.getByRole('button', { name: '358 exemples' }).click();
+    await mainNav.getByRole('button', { name: '389 exemples' }).click();
     await mainNav.getByRole('button', { name: 'Fiches de Cours' }).click();
     await page.waitForFunction(()=>scrollY<20,null,{timeout:8000});
     await page.getByRole('button', { name: 'Explorer', exact: true }).first().click();
@@ -170,7 +189,7 @@ const fs = require('node:fs');
     await page.getByRole('button', { name: 'Afficher les explications complètes' }).click();
     await page.getByText('Comment lire le code, étape par étape').waitFor();
     await page.getByRole('button', { name: 'Marquer cet exercice terminé' }).click();
-    await page.getByText('1/18 exercices marqués terminés dans cette session').waitFor();
+    await page.getByText(/1\/[0-9]+ exercices marqués terminés dans cette session/).waitFor();
     await page.getByRole('button', { name: 'Exemple suivant' }).click();
     await page.getByRole('button', { name: 'Exemple précédent' }).click();
 
@@ -211,7 +230,7 @@ const fs = require('node:fs');
       if(await guideButton.count())await guideButton.click();
       await page.getByRole('heading', {name:/Pratique guidée/}).waitFor();
       const optionCount=await page.locator('#guided-choice option').count();
-      assert.equal(optionCount,18,'Chaque technologie doit proposer 18 exemples guidés : index '+i);
+      assert(optionCount>=18,'Chaque technologie doit proposer au moins 18 exemples guidés : index '+i);
     }
     await labNav.locator('button').nth(9).click();
     await page.getByRole('heading', { name: 'Pratique guidée · Entités XML' }).waitFor();
@@ -249,7 +268,7 @@ const fs = require('node:fs');
     await page.getByRole('button', { name: 'Basculer le thème' }).click();
 
     assert.deepEqual(errors, [], 'Erreurs JavaScript dans le navigateur : '+errors.join('; '));
-    console.log('PASS : catalogue 358 exemples, fiches, atelier HTML, atelier XPath, recherche, filtres, mode sombre, mobile.');
+    console.log('PASS : catalogue 389 exemples, fiches, atelier HTML, atelier XPath, recherche, filtres, mode sombre, mobile.');
   } finally {
     await browser.close();
   }

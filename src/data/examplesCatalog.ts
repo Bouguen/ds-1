@@ -1,3 +1,4 @@
+import { SEMANTIC_EXAMPLES, SEMANTIC_XSLT } from './semanticHtml';
 import type {ExtendedExample} from './extendedExamples';
 import {EXTENDED_EXAMPLES} from './extendedExamples';
 import {MASTERY_EXAMPLES} from './masteryExamples';
@@ -8,7 +9,7 @@ import {TECHNOLOGY_ORDER,orderIndex} from './languageOrder';
 
 export const ALL_EXAMPLES:ExtendedExample[] = [
   ...EXTENDED_EXAMPLES, ...MASTERY_EXAMPLES, ...ADVANCED_EXAMPLES,
-  ...CASE_STUDIES, ...PRACTICAL_EXPANSIONS
+  ...CASE_STUDIES, ...PRACTICAL_EXPANSIONS, ...SEMANTIC_EXAMPLES, SEMANTIC_XSLT
 ].sort((a,b) => orderIndex(a.language)-orderIndex(b.language)
   || ['Débutant','Intermédiaire','Avancé'].indexOf(a.level)-['Débutant','Intermédiaire','Avancé'].indexOf(b.level));
 
@@ -29,7 +30,7 @@ export const GUIDED_EXAMPLES:Record<string,ExtendedExample[]> = Object.fromEntri
       if(chosen.length>=18)break;
       if(!chosen.some(current=>current.id===item.id))chosen.push(item);
     }
-    return [language, chosen];
+    return [language, [...chosen, ...(language === 'html' ? SEMANTIC_EXAMPLES : language === 'xslt' ? [SEMANTIC_XSLT] : []).filter(item => !chosen.some(current => current.id === item.id))]];
   })
 );
 

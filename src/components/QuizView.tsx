@@ -148,7 +148,7 @@ export const QuizView: React.FC<{ onSwitchToFiches: () => void }> = ({ onSwitchT
       {/* Question Card */}
       <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-sm space-y-6">
         <div>
-          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1">
+          <span className="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 block mb-1">
             Difficulté : {currentQ.difficulty}
           </span>
           <h3 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white leading-snug">
@@ -176,15 +176,18 @@ export const QuizView: React.FC<{ onSwitchToFiches: () => void }> = ({ onSwitchT
               } else if (isChosen && !isCorrect) {
                 cardStyle = 'border-rose-500 bg-rose-50/70 dark:bg-rose-950/40 text-rose-950 dark:text-rose-100 ring-1 ring-rose-500';
               } else {
-                cardStyle = 'opacity-50 border-slate-200 dark:border-slate-800';
+                cardStyle = 'text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700';
               }
             }
 
             return (
-              <div
+              <button
+                type="button"
                 key={idx}
+                aria-pressed={isChosen}
+                disabled={isAnswered}
                 onClick={() => handleSelectOption(idx)}
-                className={`p-4 rounded-2xl border transition-all cursor-pointer flex items-center justify-between gap-3 text-sm font-medium ${cardStyle}`}
+                className={`w-full text-left p-4 rounded-2xl border transition-all cursor-pointer flex items-center justify-between gap-3 text-sm font-medium ${cardStyle}`}
               >
                 <div className="flex items-center gap-3">
                   <span className="w-6 h-6 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-mono text-xs flex items-center justify-center font-bold shrink-0">
@@ -199,7 +202,7 @@ export const QuizView: React.FC<{ onSwitchToFiches: () => void }> = ({ onSwitchT
                     {isChosen && !isCorrect && <XCircle className="w-5 h-5 text-rose-500" />}
                   </div>
                 )}
-              </div>
+              </button>
             );
           })}
         </div>

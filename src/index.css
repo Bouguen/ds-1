@@ -3,7 +3,7 @@
 /* Tailwind CSS v4 : la variante dark suit la classe .dark, pas uniquement le système. */
 @custom-variant dark (&:where(.dark, .dark *));
 
-:root { color-scheme: light; }
+:root { color-scheme: light; --color-slate-500: #475569; }
 :root.dark {
   color-scheme: dark;
   /* Structura : palette bleu marine éclaircie, limitée au mode sombre.
@@ -13,7 +13,7 @@
   --color-slate-200: #d8e9f8;
   --color-slate-300: #c2d9ed;
   --color-slate-400: #abc8e2;
-  --color-slate-500: #8daecf;
+  --color-slate-500: #b9d1e7;
   --color-slate-600: #6488ac;
   --color-slate-700: #466d93;
   --color-slate-800: #254b70;
@@ -73,5 +73,27 @@
   }
   .print-page-break {
     page-break-after: always;
+  }
+}
+
+/* Surface-specific contrast: no transparent dark tint on a light document. */
+.structura-example-bad { background:#fff1f2; color:#881337; border-color:#be123c; }
+.structura-example-good { background:#ecfdf5; color:#064e3b; border-color:#047857; }
+.dark .structura-example-bad { background:#431b29; color:#fecdd3; border-color:#fb7185; }
+.dark .structura-example-good { background:#12392e; color:#bbf7d0; border-color:#6ee7b7; }
+.structura-code { color-scheme:dark; --color-slate-400:#a5b4c8; --color-slate-500:#a5b4c8; --color-slate-600:#a5b4c8; --color-slate-700:#344054; --color-slate-800:#273344; }
+.structura-paper {
+  color-scheme:light;
+  --color-slate-50:#f8fafc; --color-slate-100:#f1f5f9; --color-slate-200:#e2e8f0;
+  --color-slate-300:#cbd5e1; --color-slate-400:#64748b; --color-slate-500:#475569;
+  --color-slate-600:#475569; --color-slate-700:#334155; --color-slate-800:#1e293b;
+  --color-slate-900:#0f172a; --color-slate-950:#020617;
+}
+@layer base {
+  :where(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid #0369a1; outline-offset: 3px;
+  }
+  .dark :where(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline-color:#fcd34d;
   }
 }
