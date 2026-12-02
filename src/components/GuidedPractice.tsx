@@ -74,7 +74,7 @@ export const GuidedPractice:React.FC<{language:LabTechnology}>=({language})=>{
   const [feedback,setFeedback]=useState<Feedback|null>(null);
   const [copyStatus,setCopyStatus]=useState('');
   const [downloadStatus,setDownloadStatus]=useState('');
-  const [completed,setCompleted]=useState<string[]>([]);
+  const [completed,setCompleted]=useState<string[]>(()=>readDraft('guided-completed:'+language,[]));
   const concept=CONCEPTS[language];
   const formattedCode=useMemo(()=>formatExampleCode(code,language),[code,language]);
   const selectedPosition=Math.max(0,visible.findIndex(item=>item.id===example?.id));
@@ -83,7 +83,7 @@ export const GuidedPractice:React.FC<{language:LabTechnology}>=({language})=>{
     setChoice('');setLevel('Tous');setSearch('');
     setCode(examples[0]?readDraft('guided:'+examples[0].id,examples[0].code):'');setEditorView('edit');setLayout('split');
     setExplanation(false);setFeedback(null);setCopyStatus('');setDownloadStatus('');
-    setCompleted([]);
+    setCompleted(readDraft('guided-completed:'+language,[]));
   },[language]);
 
   const selectExample=(id:string)=>{
@@ -286,7 +286,7 @@ export const GuidedPractice:React.FC<{language:LabTechnology}>=({language})=>{
         </div>}
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 dark:border-slate-800 pt-3">
           <p className="text-xs text-slate-600 dark:text-slate-300">La progression est déclarative : le site ne certifie pas automatiquement la réussite.</p>
-          <button type="button" onClick={()=>setCompleted(prev=>prev.includes(example.id)?prev.filter(id=>id!==example.id):[...prev,example.id])}
+          <button type="button" onClick={()=>setCompleted(prev=>{const next=prev.includes(example.id)?prev.filter(id=>id!==example.id):[...prev,example.id];writeDraft('guided-completed:'+language,next);return next;})}
             className={'inline-flex items-center gap-2 rounded-lg px-3 py-2.5 text-xs font-bold '+(completed.includes(example.id)
               ?'border border-emerald-400 text-emerald-800 dark:text-emerald-200 bg-emerald-50 dark:bg-emerald-950/30'
               :'bg-emerald-700 hover:bg-emerald-800 text-white')}>

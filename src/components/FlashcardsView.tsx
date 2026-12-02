@@ -24,23 +24,26 @@ export const FlashcardsView: React.FC = () => {
   const [filterLang, setFilterLang] = useState<string>('all');
   const [reviewOnly,setReviewOnly]=useState(false);
 
-  const filteredCards = cards.filter(c=>(filterLang==='all'||c.languageId===filterLang)&&(!reviewOnly||!masteredIds.has(c.id)));
+  const languageCards=cards.filter(c=>filterLang==='all'||c.languageId===filterLang);
+  const filteredCards = languageCards.filter(c=>!reviewOnly||!masteredIds.has(c.id));
 
-  const activeCard = filteredCards[currentIndex] || filteredCards[0];
+  const safeIndex=Math.min(currentIndex,Math.max(0,filteredCards.length-1));
+  const activeCard = filteredCards[safeIndex];
 
   const handleNext = () => {
     setIsFlipped(false);
     setShowHint(false);
-    setCurrentIndex(prev => (prev + 1) % filteredCards.length);
+    setCurrentIndex((safeIndex+1)%filteredCards.length);
   };
 
   const handlePrev = () => {
     setIsFlipped(false);
     setShowHint(false);
-    setCurrentIndex(prev => (prev - 1 + filteredCards.length) % filteredCards.length);
+    setCurrentIndex((safeIndex-1+filteredCards.length)%filteredCards.length);
   };
 
   const toggleMastered = (id: string) => {
+    if(reviewOnly){setIsFlipped(false);setShowHint(false);setCurrentIndex(safeIndex);}
     setMastered(prev => {
       const next = new Set(prev);
       if (next.has(id)) next.delete(id);
@@ -52,7 +55,7 @@ export const FlashcardsView: React.FC = () => {
   const handleShuffle = () => {
     setIsFlipped(false);
     setShowHint(false);
-    setCards([...cards].sort(() => Math.random() - 0.5));
+    const shuffled=[...cards];for(let i=shuffled.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]];}setCards(shuffled);
     setCurrentIndex(0);
   };
 
@@ -96,7 +99,7 @@ export const FlashcardsView: React.FC = () => {
             <span>Mélanger</span>
           </button>
           <span className="font-mono text-slate-500 dark:text-slate-400">
-            {Math.min(currentIndex+1,filteredCards.length)} / {filteredCards.length}
+            {safeIndex+1} / {filteredCards.length}
           </span>
         </div>
       </div>
@@ -106,7 +109,7 @@ export const FlashcardsView: React.FC = () => {
       <div className="flex items-center justify-between text-xs px-1 text-slate-500">
         <span className="flex items-center gap-1.5">
           <BookMarked className="w-3.5 h-3.5 text-indigo-500" />
-          <span>Maîtrisées : {filteredCards.filter(c=>masteredIds.has(c.id)).length} / {filteredCards.length}</span>
+          <span>Maîtrisées : {languageCards.filter(c=>masteredIds.has(c.id)).length} / {languageCards.length}</span>
         </span>
         <span className="text-[11px] text-slate-600 dark:text-slate-300">Cliquez sur la carte pour voir la réponse</span>
       </div>

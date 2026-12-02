@@ -1,3 +1,4 @@
+import {orderQuestions,questionSeries,questionSignature} from '../utils/quizSelection';
 import {useDraft} from '../utils/drafts';
 import {LANGUAGE_NAMES,TECHNOLOGY_ORDER} from '../data/languageOrder';
 import React, { useState } from 'react';
@@ -20,9 +21,14 @@ export const QuizView: React.FC<{onSwitchToFiches:()=>void;initialLanguage?:stri
   const [difficulty,setDifficulty]=useDraft('quiz:difficulty','all');
   const [sessionSize,setSessionSize]=useDraft('quiz:sessionSize',20);
   const matching=QUIZ_QUESTIONS.filter(q=>(language==='all'||q.languageId===language)&&(difficulty==='all'||q.difficulty===difficulty));
-  const questions=sessionSize===0?matching:matching.slice(0,sessionSize);
+  const [series,setSeries]=React.useState(0);
+  const ordered=orderQuestions(matching,language==='all');
+  const seriesCount=sessionSize===0?1:Math.max(1,Math.ceil(ordered.length/sessionSize));
+  const currentSeries=Math.min(Math.max(0,series),seriesCount-1);
+  const questions=questionSeries(ordered,sessionSize,currentSeries);
+  const signature=questionSignature(questions);
   const cls='rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2';
-  return <div><div className="max-w-3xl mx-auto px-4 pt-6 flex flex-wrap gap-3 text-sm"><label className="flex flex-col gap-1 font-semibold">Technologie<select className={cls} value={language} onChange={e=>{setLanguage(e.target.value);setSavedLanguage(e.target.value);}}><option value="all">Toutes</option>{TECHNOLOGY_ORDER.filter(id=>QUIZ_QUESTIONS.some(q=>q.languageId===id)).map(id=><option key={id} value={id}>{LANGUAGE_NAMES[id]}</option>)}</select></label><label className="flex flex-col gap-1 font-semibold">Difficulté<select className={cls} value={difficulty} onChange={e=>setDifficulty(e.target.value)}><option value="all">Toutes</option>{['Facile','Moyen','Difficile'].map(d=><option key={d}>{d}</option>)}</select></label><label className="flex flex-col gap-1 font-semibold">Longueur<select className={cls} value={sessionSize} onChange={e=>setSessionSize(Number(e.target.value))}><option value={10}>10 questions</option><option value={20}>20 questions</option><option value={0}>Toutes les questions</option></select></label><span className="self-end pb-2">{questions.length} sur {matching.length} questions · progression locale</span></div>{questions.length?<QuizSession key={language+':'+difficulty+':'+sessionSize} sessionKey={'quiz-v2:'+language+':'+difficulty+':'+sessionSize+':'+questions.length} questions={questions} onSwitchToFiches={onSwitchToFiches}/>:<p className="max-w-3xl mx-auto p-6">Aucune question pour ce filtre.</p>}</div>;
+  return <div><div className="max-w-3xl mx-auto px-4 pt-6 flex flex-wrap gap-3 text-sm"><label className="flex flex-col gap-1 font-semibold">Technologie<select className={cls} value={language} onChange={e=>{setLanguage(e.target.value);setSavedLanguage(e.target.value);setSeries(0);}}><option value="all">Toutes</option>{TECHNOLOGY_ORDER.filter(id=>QUIZ_QUESTIONS.some(q=>q.languageId===id)).map(id=><option key={id} value={id}>{LANGUAGE_NAMES[id]}</option>)}</select></label><label className="flex flex-col gap-1 font-semibold">Difficulté<select className={cls} value={difficulty} onChange={e=>{setDifficulty(e.target.value);setSeries(0);}}><option value="all">Toutes</option>{['Facile','Moyen','Difficile'].map(d=><option key={d}>{d}</option>)}</select></label><label className="flex flex-col gap-1 font-semibold">Longueur<select className={cls} value={sessionSize} onChange={e=>{setSessionSize(Number(e.target.value));setSeries(0);}}><option value={10}>10 questions</option><option value={20}>20 questions</option><option value={0}>Toutes les questions</option></select></label><label className="flex flex-col gap-1 font-semibold">Série<select className={cls} value={currentSeries} onChange={e=>setSeries(Number(e.target.value))}>{Array.from({length:seriesCount},(_,i)=><option key={i} value={i}>Série {i+1} / {seriesCount}</option>)}</select></label><span className="self-end pb-2">{questions.length} sur {matching.length} questions · progression locale</span></div>{questions.length?<QuizSession key={signature} sessionKey={'quiz-v3:'+signature} questions={questions} onSwitchToFiches={onSwitchToFiches}/>:<p className="max-w-3xl mx-auto p-6">Aucune question pour ce filtre.</p>}</div>;
 };
 const QuizSession:React.FC<{onSwitchToFiches:()=>void;questions:typeof QUIZ_QUESTIONS;sessionKey:string}>=({onSwitchToFiches,questions,sessionKey})=>{
   const [currentIdx, setCurrentIdx] = useDraft(sessionKey+':index',0);
@@ -103,7 +109,7 @@ const QuizSession:React.FC<{onSwitchToFiches:()=>void;questions:typeof QUIZ_QUES
             </div>
             <p className="text-xs text-slate-600 dark:text-slate-300 mt-3 font-medium">
               {percentage >= 80
-                ? '🌟 Excellent ! Vous êtes parfaitement paré pour le Devoir Surveillé.'
+                ? 'Excellent résultat pour cette série. Poursuivez avec une autre série ou un exercice pratique.'
                 : percentage >= 50
                 ? '👍 Bon niveau général ! Relisez quelques fiches pour sécuriser les détails.'
                 : '📚 Courage ! Revoyez les fiches détaillées et les pièges classiques.'}
@@ -151,10 +157,10 @@ const QuizSession:React.FC<{onSwitchToFiches:()=>void;questions:typeof QUIZ_QUES
       </div>
 
       {/* Progress Bar */}
-      <div className="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+      <div role="progressbar" aria-label="Progression du quiz" aria-valuemin={0} aria-valuemax={questions.length} aria-valuenow={history.length} className="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
         <div
           className="h-full bg-indigo-600 transition-all duration-300"
-          style={{ width: `${((currentIdx + 1) / questions.length) * 100}%` }}
+          style={{ width: `${(history.length / questions.length) * 100}%` }}
         />
       </div>
 
@@ -222,10 +228,10 @@ const QuizSession:React.FC<{onSwitchToFiches:()=>void;questions:typeof QUIZ_QUES
 
         {/* Explanation Banner */}
         {isAnswered && (
-          <div className="p-4 rounded-2xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-900 text-xs text-indigo-950 dark:text-indigo-200 space-y-1 animate-fadeIn">
+          <div role="status" className="p-4 rounded-2xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-900 text-xs text-indigo-950 dark:text-indigo-200 space-y-1 animate-fadeIn">
             <span className="font-bold flex items-center gap-1.5 text-indigo-900 dark:text-indigo-100">
               <Sparkles className="w-4 h-4 text-indigo-500" />
-              Explication Pédagogique :
+              {selectedOption===currentQ.correctIndex?'Bonne réponse.':'Réponse incorrecte.'} Explication pédagogique :
             </span>
             <p className="leading-relaxed">{currentQ.explanation}</p>
           </div>
