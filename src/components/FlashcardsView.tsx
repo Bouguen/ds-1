@@ -1,3 +1,4 @@
+import {TECHNOLOGY_ORDER,LANGUAGE_NAMES} from '../data/languageOrder';
 import {useDraft} from '../utils/drafts';
 import React, { useState } from 'react';
 import { FLASHCARDS_DATA } from '../data/flashcardsData';
@@ -21,10 +22,9 @@ export const FlashcardsView: React.FC = () => {
   const [mastered, setMastered] = useDraft<string[]>('flashcards:mastered',[]);
   const masteredIds=new Set(mastered);
   const [filterLang, setFilterLang] = useState<string>('all');
+  const [reviewOnly,setReviewOnly]=useState(false);
 
-  const filteredCards = filterLang === 'all'
-    ? cards
-    : cards.filter(c => c.languageId === filterLang);
+  const filteredCards = cards.filter(c=>(filterLang==='all'||c.languageId===filterLang)&&(!reviewOnly||!masteredIds.has(c.id)));
 
   const activeCard = filteredCards[currentIndex] || filteredCards[0];
 
@@ -59,7 +59,7 @@ export const FlashcardsView: React.FC = () => {
   if (!activeCard) {
     return (
       <div className="max-w-xl mx-auto py-12 text-center text-sm text-slate-500">
-        Aucune carte disponible pour ce filtre.
+        Aucune carte disponible pour ce filtre. <button type="button" className="ml-2 underline text-sky-800 dark:text-sky-200" onClick={()=>{setFilterLang('all');setReviewOnly(false);setCurrentIndex(0);}}>Afficher toutes les cartes</button>
       </div>
     );
   }
@@ -72,23 +72,17 @@ export const FlashcardsView: React.FC = () => {
       <div className="flex flex-wrap items-center justify-between gap-3 text-xs">
         <div className="flex items-center gap-2">
           <span className="font-semibold text-slate-600 dark:text-slate-400">Filtrer par :</span>
-          <select
+          <select aria-label="Filtrer les flashcards par technologie"
             value={filterLang}
             onChange={(e) => {
               setFilterLang(e.target.value);
               setCurrentIndex(0);
-              setIsFlipped(false);
+              setIsFlipped(false);setShowHint(false);
             }}
             className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1 text-slate-700 dark:text-slate-200 font-medium cursor-pointer"
           >
             <option value="all">Tous les langages ({FLASHCARDS_DATA.length})</option>
-            <option value="html">HTML</option>
-            <option value="xml">XML</option>
-            <option value="json">JSON</option>
-            <option value="markdown">Markdown</option>
-            <option value="latex">LaTeX</option>
-            <option value="css">CSS</option>
-            <option value="yaml">YAML</option>
+            {TECHNOLOGY_ORDER.map(id=><option key={id} value={id}>{LANGUAGE_NAMES[id]} ({cards.filter(c=>c.languageId===id).length})</option>)}
           </select>
         </div>
 
@@ -102,16 +96,17 @@ export const FlashcardsView: React.FC = () => {
             <span>Mélanger</span>
           </button>
           <span className="font-mono text-slate-500 dark:text-slate-400">
-            {currentIndex + 1} / {filteredCards.length}
+            {Math.min(currentIndex+1,filteredCards.length)} / {filteredCards.length}
           </span>
         </div>
       </div>
 
+      <label className="flex items-center gap-2 text-sm font-semibold"><input type="checkbox" checked={reviewOnly} onChange={e=>{setReviewOnly(e.target.checked);setCurrentIndex(0);setIsFlipped(false);setShowHint(false);}}/> Ne réviser que les cartes non maîtrisées</label>
       {/* Progress pill */}
       <div className="flex items-center justify-between text-xs px-1 text-slate-500">
         <span className="flex items-center gap-1.5">
           <BookMarked className="w-3.5 h-3.5 text-indigo-500" />
-          <span>Maîtrisées : {masteredIds.size} / {cards.length}</span>
+          <span>Maîtrisées : {filteredCards.filter(c=>masteredIds.has(c.id)).length} / {filteredCards.length}</span>
         </span>
         <span className="text-[11px] text-slate-600 dark:text-slate-300">Cliquez sur la carte pour voir la réponse</span>
       </div>

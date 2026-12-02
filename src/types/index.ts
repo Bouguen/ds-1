@@ -1,5 +1,7 @@
 export type LanguageId = 'html' | 'xml' | 'json' | 'markdown' | 'latex' | 'css' | 'yaml';
 
+export type TechnologyId = LanguageId | 'xhtml' | 'dtd' | 'entities' | 'xpath' | 'xslt';
+
 export interface ConceptItem {
   term: string;
   definition: string;
@@ -68,7 +70,7 @@ export interface LanguageData {
 
 export interface QuizQuestion {
   id: string;
-  languageId: LanguageId;
+  languageId: TechnologyId;
   question: string;
   codeSnippet?: string;
   options: string[];
@@ -79,7 +81,7 @@ export interface QuizQuestion {
 
 export interface Flashcard {
   id: string;
-  languageId: LanguageId;
+  languageId: TechnologyId;
   category: string;
   question: string;
   answer: string;
