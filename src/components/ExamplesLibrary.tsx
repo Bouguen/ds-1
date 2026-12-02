@@ -109,8 +109,8 @@ const ExampleWorkspace:React.FC<{item:ExtendedExample}>=({item})=>{
   </section>;
 };
 
-export const ExamplesLibrary:React.FC=()=>{
-  const [language,setLanguage]=useState('all');
+export const ExamplesLibrary:React.FC<{initialLanguage?:string;onLanguageChange?:(id:string)=>void}>=({initialLanguage='all',onLanguageChange})=>{
+  const [language,setLanguage]=useState(initialLanguage);
   const [category,setCategory]=useState('all');
   const [level,setLevel]=useState('all');
   const [query,setQuery]=useState('');
@@ -126,7 +126,8 @@ export const ExamplesLibrary:React.FC=()=>{
       &&(!q||(x.title+' '+x.explanation+' '+x.category+' '+LABELS[x.language]+' '+x.code).toLocaleLowerCase('fr').includes(q));
   }),[language,category,level,query,contentType]);
   const selected=filtered.find(x=>x.id===selectedId)||filtered[0];
-  const filterLang=(id:string)=>{setLanguage(id);setCategory('all');setSelectedId('');setLimit(40);};
+  React.useEffect(()=>{setLanguage(initialLanguage);setCategory('all');setSelectedId('');setLimit(40);},[initialLanguage]);
+  const filterLang=(id:string)=>{setLanguage(id);setCategory('all');setSelectedId('');setLimit(40);onLanguageChange?.(id);};
   return <section className="w-full max-w-[1550px] mx-auto px-3 sm:px-5 py-4 space-y-4" aria-label="Bibliothèque d'exemples">
     <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5">
       <div className="flex items-start sm:items-center justify-between gap-3 flex-wrap">

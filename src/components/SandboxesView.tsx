@@ -48,8 +48,8 @@ function StudioPipelineInspector({language,code}:{language:LabTechnology;code:st
 }
 
 interface SandboxesViewProps {
-  initialLanguage?: LanguageId;
-  onLanguageChange?: (langId: LanguageId) => void;
+  initialLanguage?: LabTechnology;
+  onLanguageChange?: (langId: LabTechnology) => void;
 }
 
 export const SandboxesView: React.FC<SandboxesViewProps> = ({
@@ -69,9 +69,7 @@ export const SandboxesView: React.FC<SandboxesViewProps> = ({
   const handleToolSelect = (toolId: LabTechnology) => {
     setActiveTool(toolId);
     setViewMode('studio');
-    if (onLanguageChange && ['html', 'css', 'xml', 'json', 'markdown', 'latex', 'yaml'].includes(toolId)) {
-      onLanguageChange(toolId as LanguageId);
-    }
+    onLanguageChange?.(toolId);
   };
 
   const tools = orderByLanguage([

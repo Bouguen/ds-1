@@ -72,9 +72,9 @@ const COLLECTIONS: Collection[] = [
   ...SPECIAL
 ].sort((a,b) => orderIndex(a.id)-orderIndex(b.id));
 
-interface Props { initialLanguage?: string; onOpenLab: (id: string) => void; onOpenCourse: (id: LanguageId) => void; }
-export const ResourcesDirectory: React.FC<Props> = ({ initialLanguage, onOpenLab, onOpenCourse }) => {
-  const [display,setDisplay]=useState<'references'|'glossary'|'bridges'>('references');
+interface Props { initialDisplay?:'references'|'glossary'|'bridges'; initialLanguage?: string; onOpenLab: (id: string) => void; onOpenCourse: (id: LanguageId) => void; }
+export const ResourcesDirectory: React.FC<Props> = ({ initialLanguage, initialDisplay='references', onOpenLab, onOpenCourse }) => {
+  const [display,setDisplay]=useState<'references'|'glossary'|'bridges'>(initialDisplay);
   const [selected, setSelected] = useState<string>(initialLanguage || 'all');
   const [type, setType] = useState<'all' | ResourceItem['category']>('all');
   const [query, setQuery] = useState('');

@@ -1,6 +1,8 @@
 export type BridgeKind = 'Tutoriel'|'Référence'|'Documentation'|'Norme'|'Exercice'|'Éditeur';
 export interface Bridge {language:string;provider:string;kind:BridgeKind;locale:string;title:string;url:string;keywords:string[];level:string;general:boolean}
 export const BRIDGES: Bridge[] = [
+  {language:'html',provider:'MDN',kind:'Documentation',locale:'EN',title:'<search> — zone de recherche',url:'https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/search',keywords:['search','recherche'],level:'Tous niveaux',general:false},
+  {language:'html',provider:'WHATWG',kind:'Norme',locale:'EN',title:'Élément search',url:'https://html.spec.whatwg.org/multipage/grouping-content.html#the-search-element',keywords:['search','recherche'],level:'Intermédiaire à avancé',general:false},
   {
     "language": "html",
     "provider": "W3Schools",
@@ -3826,8 +3828,9 @@ export function selectBridges(language:string,context='',practice=false):{items:
   const ranked=list.filter(r=>!r.general&&score(r)>0).sort((a,b)=>score(b)-score(a));
   const selected:Bridge[]=[];
   const take=(pool:Bridge[])=>{const item=pool.find(r=>!selected.some(s=>s.url===r.url));if(item)selected.push(item);};
-  if(practice)take(list.filter(r=>r.kind==='Éditeur'||r.kind==='Exercice'));
-  take(ranked.filter(r=>r.provider==='W3Schools'));
+  if(practice){take(list.filter(r=>r.kind==='Éditeur'));if(!selected.length)take(list.filter(r=>r.kind==='Exercice'));}
+  take(ranked.filter(r=>r.provider==='W3Schools'&&r.kind==='Référence'));
+  if(!selected.some(r=>r.provider==='W3Schools'&&r.kind==='Référence'))take(ranked.filter(r=>r.provider==='W3Schools'));
   take(ranked.filter(r=>r.kind==='Documentation'||r.provider!=='W3Schools'&&r.kind==='Tutoriel'));
   take(ranked.filter(r=>r.kind==='Norme'));
   const general=list.filter(r=>r.general);

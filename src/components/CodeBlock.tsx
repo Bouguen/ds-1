@@ -17,6 +17,7 @@ export const CodeBlock: React.FC<CodeBlockProps> = ({
   showLineNumbers = true
 }) => {
   const [copied, setCopied] = useState(false);
+  const [fontSize,setFontSize]=useState(14);
 
   const handleCopy = async () => {
     try {
@@ -48,6 +49,7 @@ export const CodeBlock: React.FC<CodeBlockProps> = ({
         </div>
 
         <div className="flex items-center gap-2">
+          <label className="flex gap-1 items-center text-slate-200">Taille<select aria-label="Taille du code" value={fontSize} onChange={e=>setFontSize(Number(e.target.value))} className="bg-[#273344] text-white rounded p-1"><option value={12}>12</option><option value={14}>14</option><option value={16}>16</option><option value={18}>18</option></select></label>
           {onRunInSandbox && (
             <button
               onClick={onRunInSandbox}
@@ -80,7 +82,7 @@ export const CodeBlock: React.FC<CodeBlockProps> = ({
       </div>
 
       {/* Code Body */}
-      <div className="overflow-x-auto p-4 text-sm leading-relaxed font-mono text-slate-200">
+      <div style={{fontSize}} className="overflow-x-auto p-4 leading-relaxed font-mono text-slate-200">
         <table className="w-full border-collapse">
           <tbody>
             {lines.map((line, idx) => (

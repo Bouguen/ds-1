@@ -14,12 +14,13 @@ import {
   BookOpen
 } from 'lucide-react';
 
-export const QuizView: React.FC<{onSwitchToFiches:()=>void}>=({onSwitchToFiches})=>{
-  const [language,setLanguage]=useDraft('quiz:language','all');
+export const QuizView: React.FC<{onSwitchToFiches:()=>void;initialLanguage?:string}>=({onSwitchToFiches,initialLanguage='all'})=>{
+  const [savedLanguage,setSavedLanguage]=useDraft('quiz:language','all');
+  const [language,setLanguage]=React.useState(initialLanguage==='all'?savedLanguage:initialLanguage);
   const [difficulty,setDifficulty]=useDraft('quiz:difficulty','all');
   const questions=QUIZ_QUESTIONS.filter(q=>(language==='all'||q.languageId===language)&&(difficulty==='all'||q.difficulty===difficulty));
   const cls='rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2';
-  return <div><div className="max-w-3xl mx-auto px-4 pt-6 flex flex-wrap gap-3 text-sm"><label className="flex flex-col gap-1 font-semibold">Technologie<select className={cls} value={language} onChange={e=>setLanguage(e.target.value)}><option value="all">Toutes</option>{TECHNOLOGY_ORDER.filter(id=>QUIZ_QUESTIONS.some(q=>q.languageId===id)).map(id=><option key={id} value={id}>{LANGUAGE_NAMES[id]}</option>)}</select></label><label className="flex flex-col gap-1 font-semibold">Difficulté<select className={cls} value={difficulty} onChange={e=>setDifficulty(e.target.value)}><option value="all">Toutes</option>{['Facile','Moyen','Difficile'].map(d=><option key={d}>{d}</option>)}</select></label><span className="self-end pb-2">{questions.length} questions · progression locale</span></div>{questions.length?<QuizSession key={language+':'+difficulty} sessionKey={'quiz-v1:'+language+':'+difficulty+':'+questions.length} questions={questions} onSwitchToFiches={onSwitchToFiches}/>:<p className="max-w-3xl mx-auto p-6">Aucune question pour ce filtre.</p>}</div>;
+  return <div><div className="max-w-3xl mx-auto px-4 pt-6 flex flex-wrap gap-3 text-sm"><label className="flex flex-col gap-1 font-semibold">Technologie<select className={cls} value={language} onChange={e=>{setLanguage(e.target.value);setSavedLanguage(e.target.value);}}><option value="all">Toutes</option>{TECHNOLOGY_ORDER.filter(id=>QUIZ_QUESTIONS.some(q=>q.languageId===id)).map(id=><option key={id} value={id}>{LANGUAGE_NAMES[id]}</option>)}</select></label><label className="flex flex-col gap-1 font-semibold">Difficulté<select className={cls} value={difficulty} onChange={e=>setDifficulty(e.target.value)}><option value="all">Toutes</option>{['Facile','Moyen','Difficile'].map(d=><option key={d}>{d}</option>)}</select></label><span className="self-end pb-2">{questions.length} questions · progression locale</span></div>{questions.length?<QuizSession key={language+':'+difficulty} sessionKey={'quiz-v1:'+language+':'+difficulty+':'+questions.length} questions={questions} onSwitchToFiches={onSwitchToFiches}/>:<p className="max-w-3xl mx-auto p-6">Aucune question pour ce filtre.</p>}</div>;
 };
 const QuizSession:React.FC<{onSwitchToFiches:()=>void;questions:typeof QUIZ_QUESTIONS;sessionKey:string}>=({onSwitchToFiches,questions,sessionKey})=>{
   const [currentIdx, setCurrentIdx] = useDraft(sessionKey+':index',0);

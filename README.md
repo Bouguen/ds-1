@@ -1,25 +1,23 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# STRUCTURA — Documents structurés
 
-# Run and deploy your AI Studio app
+Portail pédagogique en français : sept fiches fondamentales, douze technologies, exemples guidés, ateliers, glossaire, évaluations et passerelles documentaires.
 
-This contains everything you need to run your app locally.
+## Démarrage local
+- Node.js 22 ou version compatible avec Vite.
+- `npm install`, `npm run dev`.
+- `npm run lint` vérifie TypeScript ; `npm run build` compile la production.
+- Tests de navigation : `.github/scripts/smoke-test.cjs`.
 
-View your app in AI Studio: https://ai.studio/apps/05ca1497-51fc-4a86-8465-6c3baa01597f
+Les éditeurs et la progression utilisent le stockage local du navigateur lorsque disponible ; les aperçus Web sont isolés. Le moteur XSLT JavaScript est limité à l'atelier XSLT 1.0 et ne charge pas de ressources externes. Markdown utilise Marked et DOMPurify ; les mathématiques utilisent KaTeX. Aucune clé API n'est nécessaire pour ces fonctions.
 
-## Run Locally
+## Adresses partageables
+- `/cours/html`
+- `/laboratoire/xslt`
+- `/exemples/xml`
+- `/quiz/css`
+- `/passerelles`
 
-**Prerequisites:**  Node.js
+Le serveur doit rediriger ces chemins vers index.html (configuration Vercel existante). Vérifier la preview et les tests avant fusion vers main.
 
-
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
-
-
-## Nouveaux exemples pédagogiques
-
-La Pull Request n° 1 ajoute 296 exemples commentés, consultables par langue, thème et niveau. Les vérifications TypeScript, compilation Vite et parcours Chromium ont été exécutées avec succès sur cette branche.
+## Sources
+W3Schools : pédagogie, MDN : documentation, WHATWG/W3C/IETF et autres organismes : spécifications. Les passerelles sont des sélections éditoriales, non une garantie de disponibilité.
