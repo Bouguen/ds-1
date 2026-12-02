@@ -28,9 +28,9 @@ export default function App() {
       const saved = localStorage.getItem('ds-theme');
       if (saved === 'dark') return true;
       if (saved === 'light') return false;
-      return window.matchMedia('(prefers-color-scheme: dark)').matches;
+      return true;
     } catch {
-      return false;
+      return true;
     }
   });
   const [isPrintModalOpen, setIsPrintModalOpen] = useState(false);

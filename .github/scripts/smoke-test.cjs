@@ -8,7 +8,13 @@ const fs = require('node:fs');
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   try {
+    await page.emulateMedia({colorScheme:'light'});
     await page.goto('http://127.0.0.1:4173/', { waitUntil: 'networkidle' });
+    assert(await page.locator('html').evaluate(el=>el.classList.contains('dark')), 'Le thème sombre doit être le thème initial, même avec un système clair');
+    await page.getByRole('button', {name:'Basculer le thème'}).click();
+    assert(await page.locator('html').evaluate(el=>!el.classList.contains('dark')), 'Le mode clair doit rester accessible');
+    await page.reload({waitUntil:'networkidle'});
+    assert(await page.locator('html').evaluate(el=>!el.classList.contains('dark')), 'La préférence claire doit être conservée après rechargement');
 
     // Accessibility regression: actual text/background pairs, both themes.
     const courses=page.locator('article.structura-course');

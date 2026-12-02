@@ -1,7 +1,17 @@
 <!doctype html>
-<html lang="fr">
+<html lang="fr" class="dark" style="color-scheme: dark; background-color: #122e4b;">
   <head>
     <meta charset="UTF-8" />
+    <script>
+      // Apply the stored theme before first paint; dark is the default.
+      (function () {
+        var dark = true;
+        try { dark = localStorage.getItem('ds-theme') !== 'light'; } catch (_) {}
+        document.documentElement.classList.toggle('dark', dark);
+        document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+        document.documentElement.style.backgroundColor = '';
+      })();
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Structura - Fiches & Bacs à Sable des Langages de Contenus</title>
     <meta name="description" content="Fiches détaillées, bacs à sable interactifs, quiz d'entraînement, comparateur et flashcards de révision pour HTML, XML, JSON, Markdown, LaTeX et CSS." />
