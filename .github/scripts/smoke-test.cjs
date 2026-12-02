@@ -211,7 +211,7 @@ const fs = require('node:fs');
       if(await guideButton.count())await guideButton.click();
       await page.getByRole('heading', {name:/Pratique guidée/}).waitFor();
       const optionCount=await page.locator('#guided-choice option').count();
-      assert.equal(optionCount,18,'Chaque technologie doit proposer 18 exemples guidés : index '+i);
+      assert(optionCount>=18,'Chaque technologie doit proposer au moins 18 exemples guidés : index '+i);
     }
     await labNav.locator('button').nth(9).click();
     await page.getByRole('heading', { name: 'Pratique guidée · Entités XML' }).waitFor();

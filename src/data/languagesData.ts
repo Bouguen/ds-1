@@ -1,3 +1,4 @@
+import { SEMANTIC_CONCEPTS } from './semanticHtml';
 import { LanguageData } from '../types';
 import { orderByLanguage } from './languageOrder';
 
@@ -74,6 +75,7 @@ const RAW_LANGUAGES_DATA: LanguageData[] = [
       }
     ],
     keyConcepts: [
+      ...SEMANTIC_CONCEPTS,
       {
         term: 'Balises (Tags)',
         definition: 'Des marqueurs délimitant les éléments au sein d\'angles (ex: <p>, <a>, <section>). Elles informent le navigateur sur la nature du bloc.'

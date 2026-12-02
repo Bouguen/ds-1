@@ -1,3 +1,4 @@
+import { LEARNING_MISSIONS } from '../data/learningMissions';
 import React from 'react';
 import { ArrowRight, BookOpen, Braces, Code2, Compass, FileCode2, GraduationCap, Layers3, SearchCheck, Sparkles } from 'lucide-react';
 import type { ActiveTab } from '../types';
@@ -150,7 +151,7 @@ export const HomeLearningHub: React.FC<HomeLearningHubProps> = ({ onNavigate, on
           <h3 id="mastery-paths-title" className="text-lg font-black text-slate-900 dark:text-white">Parcours de maîtrise par langage</h3>
           <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300">Sept parcours, trois niveaux chacun : objectifs concrets, exercices commentés, questions de compréhension et suivi local de votre progression.</p>
         </div>
-        <span className="text-xs font-bold rounded-full bg-sky-100 dark:bg-sky-950 text-sky-800 dark:text-sky-200 px-3 py-1.5 self-start">21 missions</span>
+        <span className="text-xs font-bold rounded-full bg-sky-100 dark:bg-sky-950 text-sky-800 dark:text-sky-200 px-3 py-1.5 self-start">{LEARNING_MISSIONS.length} missions</span>
       </div>
       <div className="flex flex-wrap gap-2">
         {LANGUAGES_DATA.map(language=><button key={language.id} type="button" onClick={()=>onOpenCoursePath(language.id)}
