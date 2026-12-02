@@ -1,3 +1,4 @@
+import {useDraft} from '../utils/drafts';
 import React, { useState } from 'react';
 import { FLASHCARDS_DATA } from '../data/flashcardsData';
 import {
@@ -17,7 +18,8 @@ export const FlashcardsView: React.FC = () => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isFlipped, setIsFlipped] = useState(false);
   const [showHint, setShowHint] = useState(false);
-  const [masteredIds, setMasteredIds] = useState<Set<string>>(new Set());
+  const [mastered, setMastered] = useDraft<string[]>('flashcards:mastered',[]);
+  const masteredIds=new Set(mastered);
   const [filterLang, setFilterLang] = useState<string>('all');
 
   const filteredCards = filterLang === 'all'
@@ -39,11 +41,11 @@ export const FlashcardsView: React.FC = () => {
   };
 
   const toggleMastered = (id: string) => {
-    setMasteredIds(prev => {
+    setMastered(prev => {
       const next = new Set(prev);
       if (next.has(id)) next.delete(id);
       else next.add(id);
-      return next;
+      return [...next];
     });
   };
 
@@ -140,7 +142,7 @@ export const FlashcardsView: React.FC = () => {
                 ? 'text-emerald-800 bg-emerald-50 dark:bg-emerald-950/50 dark:text-emerald-300'
                 : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
             }`}
-            title={isMastered ? 'Marquée comme maîtrisée' : 'Marquer comme maîtrisée'}
+            aria-pressed={isMastered} aria-label={isMastered ? 'Retirer des cartes maîtrisées' : 'Marquer comme maîtrisée'} title={isMastered ? 'Marquée comme maîtrisée' : 'Marquer comme maîtrisée'}
           >
             <CheckCircle className="w-5 h-5" />
           </button>
@@ -176,10 +178,10 @@ export const FlashcardsView: React.FC = () => {
 
         {/* Card Footer */}
         <div className="flex items-center justify-between text-sm text-slate-600 dark:text-slate-300 pt-3 border-t border-slate-100 dark:border-slate-800">
-          <div className="flex items-center gap-1.5">
+          <button type="button" onClick={e=>{e.stopPropagation();setIsFlipped(v=>!v)}} className="flex items-center gap-1.5 rounded focus-visible:outline focus-visible:outline-2">
             <RotateCw className="w-3.5 h-3.5" />
             <span>{isFlipped ? 'Afficher la question' : 'Afficher la réponse'}</span>
-          </div>
+          </button>
 
           {activeCard.hint && !isFlipped && (
             <button

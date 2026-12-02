@@ -1,3 +1,5 @@
+import {useDraft} from '../utils/drafts';
+import {LANGUAGE_NAMES,TECHNOLOGY_ORDER} from '../data/languageOrder';
 import React, { useState } from 'react';
 import { QUIZ_QUESTIONS } from '../data/quizData';
 import confetti from 'canvas-confetti';
@@ -12,15 +14,22 @@ import {
   BookOpen
 } from 'lucide-react';
 
-export const QuizView: React.FC<{ onSwitchToFiches: () => void }> = ({ onSwitchToFiches }) => {
-  const [currentIdx, setCurrentIdx] = useState(0);
-  const [selectedOption, setSelectedOption] = useState<number | null>(null);
-  const [isAnswered, setIsAnswered] = useState(false);
-  const [score, setScore] = useState(0);
-  const [history, setHistory] = useState<{ isCorrect: boolean; selected: number }[]>([]);
-  const [isFinished, setIsFinished] = useState(false);
+export const QuizView: React.FC<{onSwitchToFiches:()=>void}>=({onSwitchToFiches})=>{
+  const [language,setLanguage]=useDraft('quiz:language','all');
+  const [difficulty,setDifficulty]=useDraft('quiz:difficulty','all');
+  const questions=QUIZ_QUESTIONS.filter(q=>(language==='all'||q.languageId===language)&&(difficulty==='all'||q.difficulty===difficulty));
+  const cls='rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2';
+  return <div><div className="max-w-3xl mx-auto px-4 pt-6 flex flex-wrap gap-3 text-sm"><label className="flex flex-col gap-1 font-semibold">Technologie<select className={cls} value={language} onChange={e=>setLanguage(e.target.value)}><option value="all">Toutes</option>{TECHNOLOGY_ORDER.filter(id=>QUIZ_QUESTIONS.some(q=>q.languageId===id)).map(id=><option key={id} value={id}>{LANGUAGE_NAMES[id]}</option>)}</select></label><label className="flex flex-col gap-1 font-semibold">Difficulté<select className={cls} value={difficulty} onChange={e=>setDifficulty(e.target.value)}><option value="all">Toutes</option>{['Facile','Moyen','Difficile'].map(d=><option key={d}>{d}</option>)}</select></label><span className="self-end pb-2">{questions.length} questions · progression locale</span></div>{questions.length?<QuizSession key={language+':'+difficulty} sessionKey={'quiz-v1:'+language+':'+difficulty+':'+questions.length} questions={questions} onSwitchToFiches={onSwitchToFiches}/>:<p className="max-w-3xl mx-auto p-6">Aucune question pour ce filtre.</p>}</div>;
+};
+const QuizSession:React.FC<{onSwitchToFiches:()=>void;questions:typeof QUIZ_QUESTIONS;sessionKey:string}>=({onSwitchToFiches,questions,sessionKey})=>{
+  const [currentIdx, setCurrentIdx] = useDraft(sessionKey+':index',0);
+  const [selectedOption, setSelectedOption] = useDraft<number|null>(sessionKey+':choice',null);
+  const [isAnswered, setIsAnswered] = useDraft(sessionKey+':answered',false);
+  const [score, setScore] = useDraft(sessionKey+':score',0);
+  const [history, setHistory] = useDraft<{isCorrect:boolean;selected:number}[]>(sessionKey+':history',[]);
+  const [isFinished, setIsFinished] = useDraft(sessionKey+':finished',false);
 
-  const currentQ = QUIZ_QUESTIONS[currentIdx];
+  const currentQ = questions[Math.min(currentIdx,questions.length-1)];
 
   const handleSelectOption = (idx: number) => {
     if (isAnswered) return;
@@ -35,7 +44,7 @@ export const QuizView: React.FC<{ onSwitchToFiches: () => void }> = ({ onSwitchT
   };
 
   const handleNext = () => {
-    if (currentIdx + 1 < QUIZ_QUESTIONS.length) {
+    if (currentIdx + 1 < questions.length) {
       setCurrentIdx(prev => prev + 1);
       setSelectedOption(null);
       setIsAnswered(false);
@@ -43,7 +52,7 @@ export const QuizView: React.FC<{ onSwitchToFiches: () => void }> = ({ onSwitchT
       setIsFinished(true);
       // Trigger festive celebration
       try {
-        confetti({
+        if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) confetti({
           particleCount: 100,
           spread: 70,
           origin: { y: 0.6 }
@@ -63,7 +72,7 @@ export const QuizView: React.FC<{ onSwitchToFiches: () => void }> = ({ onSwitchT
     setIsFinished(false);
   };
 
-  const percentage = Math.round((score / QUIZ_QUESTIONS.length) * 100);
+  const percentage = Math.round((score / questions.length) * 100);
 
   if (isFinished) {
     return (
@@ -84,7 +93,7 @@ export const QuizView: React.FC<{ onSwitchToFiches: () => void }> = ({ onSwitchT
 
           <div className="p-6 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700">
             <div className="text-4xl font-extrabold text-indigo-600 dark:text-indigo-400">
-              {score} / {QUIZ_QUESTIONS.length}
+              {score} / {questions.length}
             </div>
             <div className="text-xs font-semibold text-slate-500 uppercase tracking-widest mt-1">
               Note : {percentage}%
@@ -98,6 +107,7 @@ export const QuizView: React.FC<{ onSwitchToFiches: () => void }> = ({ onSwitchT
             </p>
           </div>
 
+          <details className="text-left border border-slate-300 dark:border-slate-700 rounded-xl p-4"><summary className="font-bold cursor-pointer">Notions à revoir ({history.filter(h=>!h.isCorrect).length})</summary>{history.map((h,i)=>!h.isCorrect&&questions[i]?<div key={questions[i].id} className="mt-3 text-sm border-t border-slate-200 dark:border-slate-700 pt-3"><strong>{questions[i].question}</strong><p>{questions[i].options[questions[i].correctIndex]}</p><p className="text-slate-600 dark:text-slate-300">{questions[i].explanation}</p></div>:null)}</details>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
             <button
               onClick={handleRestart}
@@ -125,7 +135,7 @@ export const QuizView: React.FC<{ onSwitchToFiches: () => void }> = ({ onSwitchT
       <div className="flex items-center justify-between text-xs font-semibold text-slate-500 dark:text-slate-400">
         <div className="flex items-center gap-2">
           <span className="uppercase tracking-wider px-2.5 py-1 rounded-md bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 font-mono">
-            Question {currentIdx + 1} sur {QUIZ_QUESTIONS.length}
+            Question {currentIdx + 1} sur {questions.length}
           </span>
           <span className="text-slate-400">&bull;</span>
           <span className="font-mono uppercase text-slate-600 dark:text-slate-300 font-bold">
@@ -141,7 +151,7 @@ export const QuizView: React.FC<{ onSwitchToFiches: () => void }> = ({ onSwitchT
       <div className="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
         <div
           className="h-full bg-indigo-600 transition-all duration-300"
-          style={{ width: `${((currentIdx + 1) / QUIZ_QUESTIONS.length) * 100}%` }}
+          style={{ width: `${((currentIdx + 1) / questions.length) * 100}%` }}
         />
       </div>
 
@@ -225,7 +235,7 @@ export const QuizView: React.FC<{ onSwitchToFiches: () => void }> = ({ onSwitchT
               onClick={handleNext}
               className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs transition-colors shadow-sm cursor-pointer"
             >
-              <span>{currentIdx + 1 < QUIZ_QUESTIONS.length ? 'Question Suivante' : 'Voir mon bilan final'}</span>
+              <span>{currentIdx + 1 < questions.length ? 'Question Suivante' : 'Voir mon bilan final'}</span>
               <ArrowRight className="w-4 h-4" />
             </button>
           </div>

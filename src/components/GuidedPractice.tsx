@@ -1,3 +1,4 @@
+import {readDraft,writeDraft} from '../utils/drafts';
 import { LearningBridges } from './LearningBridges';
 import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, ArrowRight, BookOpen, Check, CheckCircle2, ClipboardCopy, Code2, Download, Eye, Maximize2, Minimize2, Pencil, RotateCcw, Search, Sparkles } from 'lucide-react';
@@ -65,7 +66,7 @@ export const GuidedPractice:React.FC<{language:LabTechnology}>=({language})=>{
   ),[examples,level,search]);
   const [choice,setChoice]=useState('');
   const example=visible.find(item=>item.id===choice)||visible[0];
-  const [code,setCode]=useState(example?.code||'');
+  const [code,setCode]=useState(()=>example?readDraft('guided:'+example.id,example.code):'');
   const [editorView,setEditorView]=useState<'edit'|'formatted'|'original'>('edit');
   const [layout,setLayout]=useState<'split'|'stack'|'code'|'result'>('split');
   const [expanded,setExpanded]=useState(false);
@@ -80,14 +81,14 @@ export const GuidedPractice:React.FC<{language:LabTechnology}>=({language})=>{
 
   useEffect(()=>{
     setChoice('');setLevel('Tous');setSearch('');
-    setCode(examples[0]?.code||'');setEditorView('edit');setLayout('split');
+    setCode(examples[0]?readDraft('guided:'+examples[0].id,examples[0].code):'');setEditorView('edit');setLayout('split');
     setExplanation(false);setFeedback(null);setCopyStatus('');setDownloadStatus('');
     setCompleted([]);
   },[language]);
 
   const selectExample=(id:string)=>{
     const selected=examples.find(item=>item.id===id);
-    setChoice(id);setCode(selected?.code||'');setFeedback(null);
+    setChoice(id);setCode(selected?readDraft('guided:'+selected.id,selected.code):'');setFeedback(null);
     setCopyStatus('');setDownloadStatus('');
   };
   const changeFilters=(nextLevel:string,nextSearch:string)=>{
@@ -95,7 +96,7 @@ export const GuidedPractice:React.FC<{language:LabTechnology}>=({language})=>{
     const next=examples.find(item=>(nextLevel==='Tous'||item.level===nextLevel)
       &&(!nextSearch.trim()||[item.title,item.explanation,item.category,item.code,item.audience||'']
         .join(' ').toLocaleLowerCase('fr').includes(nextSearch.trim().toLocaleLowerCase('fr'))));
-    setChoice(next?.id||'');setCode(next?.code||'');setFeedback(null);
+    setChoice(next?.id||'');setCode(next?readDraft('guided:'+next.id,next.code):'');setFeedback(null);
     setCopyStatus('');setDownloadStatus('');
   };
   const copy=async(pretty=false)=>{
@@ -230,7 +231,7 @@ export const GuidedPractice:React.FC<{language:LabTechnology}>=({language})=>{
           </div>
           {editorView==='edit'? <>
             <label htmlFor="guided-code" className="sr-only">Modifier le code de l’exemple</label>
-            <textarea id="guided-code" spellCheck={false} value={code} onChange={e=>{setCode(e.target.value);setFeedback(null);setCopyStatus('');}}
+            <textarea id="guided-code" spellCheck={false} value={code} onChange={e=>{setCode(e.target.value);writeDraft('guided:'+example.id,e.target.value);setFeedback(null);setCopyStatus('');}}
               className={'w-full resize-y min-h-64 rounded-xl bg-[#171c26] text-slate-100 font-mono text-[13px] leading-relaxed p-4 border border-slate-700 focus:outline focus:outline-2 focus:outline-sky-500 '+(expanded?'h-[65vh]':'h-[clamp(260px,42vh,440px)]')}/>
           </> : <div data-testid="guided-formatted-code" className={(expanded?'max-h-[65vh]':'max-h-[440px]')+' overflow-auto [&>div]:my-0 [&>div>div:last-child]:max-h-none'}>
             <CodeBlock code={editorView==='formatted'?formattedCode:code} language={language==='xhtml'||language==='xslt'?'xml':language} title={editorView==='formatted'?'Version indentée':'Source originale'}/>
@@ -241,7 +242,7 @@ export const GuidedPractice:React.FC<{language:LabTechnology}>=({language})=>{
             :'Vous pouvez modifier directement ce code. Le résultat se met à jour dans le panneau voisin lorsque le langage permet un aperçu.'}</p>
           <div className="flex flex-wrap gap-2">
             <button type="button" onClick={()=>setFeedback(inspect(language,code))} className="inline-flex items-center gap-1.5 rounded-lg bg-sky-700 hover:bg-sky-800 text-white px-3 py-2 text-xs font-bold"><CheckCircle2 className="w-4 h-4"/> Analyser</button>
-            <button type="button" onClick={()=>{setCode(example.code);setFeedback(null);setCopyStatus('');setEditorView('edit');}}
+            <button type="button" onClick={()=>{setCode(example.code);writeDraft('guided:'+example.id,example.code);setFeedback(null);setCopyStatus('');setEditorView('edit');}}
               className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-2 text-xs font-bold"><RotateCcw className="w-4 h-4"/> Restaurer</button>
             <button type="button" onClick={()=>{void copy(editorView==='formatted');}}
               className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-2 text-xs font-bold"><ClipboardCopy className="w-4 h-4"/> Copier</button>

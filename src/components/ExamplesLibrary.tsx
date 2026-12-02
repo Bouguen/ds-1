@@ -1,3 +1,4 @@
+import {useDraft} from '../utils/drafts';
 import { LearningBridges } from './LearningBridges';
 import React, {useMemo, useState} from 'react';
 import {BookOpen, Search, Pencil, RotateCcw, ChevronRight, Columns2, Rows3, Code2, Eye, Copy, Check, Download, Maximize2, Minimize2} from 'lucide-react';
@@ -19,7 +20,7 @@ const LABELS:Record<string,string>={
 const LANGUAGES=TECHNOLOGY_ORDER;
 
 const ExampleWorkspace:React.FC<{item:ExtendedExample}>=({item})=>{
-  const [code,setCode]=useState(item.code);
+  const [code,setCode]=useDraft('example:'+item.id,item.code);
   const [editing,setEditing]=useState(false);
   const [formatted,setFormatted]=useState(true);
   const [showSource,setShowSource]=useState(false);

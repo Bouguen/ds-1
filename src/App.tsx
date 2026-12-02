@@ -1,3 +1,4 @@
+import {writeDraft} from './utils/drafts';
 import React, { useState, useEffect } from 'react';
 import { ActiveTab, LanguageId } from './types';
 import { LANGUAGES_DATA } from './data/languagesData';
@@ -81,7 +82,11 @@ export default function App() {
   };
 
   // Open sandbox for a specific language
-  const handleOpenSandbox = (langId: string) => {
+  const handleOpenSandbox = (langId: string,code?:string) => {
+    if(code!==undefined&&langId!=='yaml'){
+      const key=langId==='html'?'studio:html:html':langId==='css'?'studio:css:css':'studio:'+langId;
+      writeDraft(key,code);
+    }
     setSandboxInitialLang(langId as LanguageId);
     setActiveTab('sandboxes');
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -123,6 +128,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen flex flex-col bg-[#f1f3f5] dark:bg-slate-950 text-slate-800 dark:text-slate-100 transition-colors">
+      <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:bg-white focus:text-slate-900 focus:p-3 focus:rounded-lg">Aller au contenu principal</a>
       {/* Header */}
       <Header
         activeTab={activeTab}
@@ -139,7 +145,7 @@ export default function App() {
       />
 
       {/* Main Content Area */}
-      <main className="flex-1">
+      <main id="main-content" tabIndex={-1} className="flex-1">
         {/* Tab 1: FICHES DE COURS */}
         {activeTab === 'fiches' && (
           <div className="max-w-7xl mx-auto px-4 py-8 space-y-8">
