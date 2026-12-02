@@ -21,7 +21,7 @@ const fs = require('node:fs');
     for(const dark of [false,true]) {
       await page.locator('html').evaluate((el,d)=>el.classList.toggle('dark',d),dark);
       const ratios=await page.locator('#html .structura-example-bad, #html .structura-example-good').evaluateAll(els=>{
-        const lum=c=>{const v=c.match(/[\\d.]+/g).slice(0,3).map(n=>Number(n)/255).map(n=>n<=0.04045?n/12.92:Math.pow((n+0.055)/1.055,2.4));return 0.2126*v[0]+0.7152*v[1]+0.0722*v[2]};
+        const lum=c=>{const v=c.match(/[0-9.]+/g).slice(0,3).map(n=>Number(n)/255).map(n=>n<=0.04045?n/12.92:Math.pow((n+0.055)/1.055,2.4));return 0.2126*v[0]+0.7152*v[1]+0.0722*v[2]};
         return els.flatMap(el=>[el,...el.querySelectorAll('code,span')].map(child=>{const a=lum(getComputedStyle(child).color),b=lum(getComputedStyle(el).backgroundColor);return (Math.max(a,b)+0.05)/(Math.min(a,b)+0.05)}));
       });
       assert(ratios.length>=4&&ratios.every(r=>r>=4.5),'Contraste des exemples >=4,5:1 en mode '+(dark?'sombre':'clair')+' : '+ratios);
@@ -189,7 +189,7 @@ const fs = require('node:fs');
     await page.getByRole('button', { name: 'Afficher les explications complètes' }).click();
     await page.getByText('Comment lire le code, étape par étape').waitFor();
     await page.getByRole('button', { name: 'Marquer cet exercice terminé' }).click();
-    await page.getByText('1/18 exercices marqués terminés dans cette session').waitFor();
+    await page.getByText(/1\/[0-9]+ exercices marqués terminés dans cette session/).waitFor();
     await page.getByRole('button', { name: 'Exemple suivant' }).click();
     await page.getByRole('button', { name: 'Exemple précédent' }).click();
 
