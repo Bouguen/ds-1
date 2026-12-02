@@ -157,7 +157,7 @@ export default function App() {
                     <BookOpen className="h-5 w-5 text-sky-700 dark:text-sky-300" aria-hidden="true"/>
                     <h2 id="catalogue-cours-title" className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white">Explorer les fiches de cours</h2>
                   </div>
-                  <p className="text-sm text-slate-600 dark:text-slate-300">Sept langages expliqués avec des concepts, des exemples et des erreurs à éviter.</p>
+                  <p className="text-sm text-slate-600 dark:text-slate-300">Sept fiches en pleine largeur : choisissez un langage dans le menu ou parcourez les cours à votre rythme.</p>
                 </div>
                 <button type="button" onClick={() => setActiveTab('exemples')} className="inline-flex items-center gap-2 rounded-xl bg-sky-50 dark:bg-sky-950/50 border border-sky-200 dark:border-sky-800 px-4 py-2.5 font-bold text-sm text-sky-800 dark:text-sky-200 hover:bg-sky-100 dark:hover:bg-sky-900">
                   Bibliothèque d’exemples <ArrowRight className="w-4 h-4" aria-hidden="true"/>
@@ -185,7 +185,7 @@ export default function App() {
 
             {/* Language Cards Grid */}
             {filteredLanguages.length > 0 ? (
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <div className="grid grid-cols-1 gap-8 min-w-0">
                 {filteredLanguages.map((language) => (
                   <LanguageCard
                     key={language.id}
@@ -206,7 +206,7 @@ export default function App() {
                     setSearchQuery('');
                     setSelectedCategory('all');
                   }}
-                  className="mt-3 px-4 py-1.5 rounded-xl bg-sky-600 text-white text-xs font-semibold cursor-pointer"
+                  className="mt-3 px-4 py-1.5 rounded-xl bg-sky-700 text-white text-xs font-semibold cursor-pointer"
                 >
                   Réinitialiser les filtres
                 </button>

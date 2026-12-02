@@ -1,3 +1,4 @@
+import { ALL_EXAMPLES } from '../data/examplesCatalog';
 import React, { useEffect, useRef, useState } from 'react';
 import { ActiveTab, LanguageId } from '../types';
 import { LANGUAGES_DATA } from '../data/languagesData';
@@ -63,7 +64,7 @@ export const Header: React.FC<HeaderProps> = ({
   return (
     <header ref={headerRef} className="sticky top-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border-b border-slate-200 dark:border-slate-800 shadow-sm transition-colors">
       {/* Top Banner (Signature original blue header, refined) */}
-      <div className="bg-gradient-to-r from-[#063a63] via-[#075e9a] to-[#07849e] dark:from-[#1b3c5e] dark:via-[#20517a] dark:to-[#17638a] text-white py-2 px-3 sm:px-4 shadow-sm">
+      <div className="bg-gradient-to-r from-[#063a63] via-[#075e9a] to-[#066477] dark:from-[#1b3c5e] dark:via-[#20517a] dark:to-[#17638a] text-white py-2 px-3 sm:px-4 shadow-sm">
         <div className="max-w-7xl mx-auto grid grid-cols-[minmax(0,1fr)_auto] md:flex items-center justify-between gap-x-3 gap-y-1.5">
           <div className="text-left space-y-0.5 min-w-0 md:flex-1">
             <h1>
@@ -107,7 +108,7 @@ export const Header: React.FC<HeaderProps> = ({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Rechercher…"
-            className="w-full pl-7 pr-6 py-1.5 text-xs rounded-xl bg-white/15 text-white placeholder:text-sky-100 border border-white/25 focus:border-white/70 focus:bg-white/20 outline-none transition-all"
+            className="w-full pl-7 pr-6 py-1.5 text-xs rounded-xl bg-white/10 text-white placeholder:text-sky-100 border border-white/25 focus:border-white/70 focus:bg-white/20 outline-none transition-all"
           />
           {searchQuery && (
             <button
@@ -129,14 +130,14 @@ export const Header: React.FC<HeaderProps> = ({
               aria-expanded={menuExpanded}
               aria-controls="structura-navigation"
               aria-label={menuExpanded ? "Replier le menu" : "Déployer le menu"}
-              className="flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold border border-white/20 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-300"
+              className="flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-white text-xs font-semibold border border-white/20 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-300"
             >
               {menuExpanded ? <ChevronUp className="w-4 h-4" aria-hidden="true" /> : <Menu className="w-4 h-4" aria-hidden="true" />}
               <span className="hidden sm:inline">Menu</span>
             </button>
             <button
               onClick={onOpenPrintModal}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold backdrop-blur-sm transition-all cursor-pointer border border-white/20"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 text-white text-xs font-semibold backdrop-blur-sm transition-all cursor-pointer border border-white/20"
               title="Générer la fiche mémo imprimable ou PDF pour le DS"
             >
               <Printer className="w-3.5 h-3.5" />
@@ -145,7 +146,7 @@ export const Header: React.FC<HeaderProps> = ({
 
             <button
               onClick={() => setIsDark(!isDark)}
-              className="p-2 rounded-xl bg-white/15 hover:bg-white/25 text-white transition-all cursor-pointer border border-white/20"
+              className="p-2 rounded-xl bg-white/10 hover:bg-white/15 text-white transition-all cursor-pointer border border-white/20"
               title={isDark ? "Passer en mode clair" : "Passer en mode sombre"}
               aria-label="Basculer le thème"
               aria-pressed={isDark}
@@ -165,7 +166,7 @@ export const Header: React.FC<HeaderProps> = ({
             onClick={() => setActiveTab('fiches')}
             aria-current={activeTab === 'fiches' ? 'page' : undefined} className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer shrink-0 ${
               activeTab === 'fiches'
-                ? 'bg-[#0071CF] text-white shadow-sm dark:bg-[#FFD477] dark:text-[#122e4b]'
+                ? 'bg-[#005b9f] text-white shadow-sm dark:bg-[#FFD477] dark:text-[#122e4b]'
                 : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
             }`}
           >
@@ -177,19 +178,19 @@ export const Header: React.FC<HeaderProps> = ({
             onClick={() => setActiveTab('exemples')}
             aria-current={activeTab === 'exemples' ? 'page' : undefined} className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer shrink-0 ${
               activeTab === 'exemples'
-                ? 'bg-[#0071CF] text-white shadow-sm dark:bg-[#FFD477] dark:text-[#122e4b]'
+                ? 'bg-[#005b9f] text-white shadow-sm dark:bg-[#FFD477] dark:text-[#122e4b]'
                 : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
             }`}
           >
             <BookOpen className="w-3.5 h-3.5" />
-            <span>358 exemples</span>
+            <span>{ALL_EXAMPLES.length} exemples</span>
           </button>
 
           <button
             onClick={() => setActiveTab('sandboxes')}
             aria-current={activeTab === 'sandboxes' ? 'page' : undefined} className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer shrink-0 ${
               activeTab === 'sandboxes'
-                ? 'bg-[#0071CF] text-white shadow-sm dark:bg-[#FFD477] dark:text-[#122e4b]'
+                ? 'bg-[#005b9f] text-white shadow-sm dark:bg-[#FFD477] dark:text-[#122e4b]'
                 : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
             }`}
           >
@@ -202,7 +203,7 @@ export const Header: React.FC<HeaderProps> = ({
             aria-current={activeTab === 'projects' ? 'page' : undefined}
             className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer shrink-0 ${
               activeTab === 'projects'
-                ? 'bg-[#0071CF] text-white shadow-sm dark:bg-[#FFD477] dark:text-[#122e4b]'
+                ? 'bg-[#005b9f] text-white shadow-sm dark:bg-[#FFD477] dark:text-[#122e4b]'
                 : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
             }`}
           >
@@ -214,7 +215,7 @@ export const Header: React.FC<HeaderProps> = ({
             onClick={() => setActiveTab('compare')}
             aria-current={activeTab === 'compare' ? 'page' : undefined} className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer shrink-0 ${
               activeTab === 'compare'
-                ? 'bg-[#0071CF] text-white shadow-sm dark:bg-[#FFD477] dark:text-[#122e4b]'
+                ? 'bg-[#005b9f] text-white shadow-sm dark:bg-[#FFD477] dark:text-[#122e4b]'
                 : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
             }`}
           >
@@ -236,7 +237,7 @@ export const Header: React.FC<HeaderProps> = ({
               aria-current={activeTab === 'resources' ? 'page' : undefined}
               className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer shrink-0 ${
                 activeTab === 'resources'
-                  ? 'bg-[#0071CF] text-white shadow-sm dark:bg-[#FFD477] dark:text-[#122e4b]'
+                  ? 'bg-[#005b9f] text-white shadow-sm dark:bg-[#FFD477] dark:text-[#122e4b]'
                   : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
               }`}
             >
@@ -248,7 +249,7 @@ export const Header: React.FC<HeaderProps> = ({
               onClick={() => setActiveTab('quiz')}
               aria-current={activeTab === 'quiz' ? 'page' : undefined} className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer shrink-0 ${
                 activeTab === 'quiz'
-                  ? 'bg-[#0071CF] text-white shadow-sm dark:bg-[#FFD477] dark:text-[#122e4b]'
+                  ? 'bg-[#005b9f] text-white shadow-sm dark:bg-[#FFD477] dark:text-[#122e4b]'
                   : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
               }`}
             >
@@ -260,7 +261,7 @@ export const Header: React.FC<HeaderProps> = ({
               onClick={() => setActiveTab('flashcards')}
               aria-current={activeTab === 'flashcards' ? 'page' : undefined} className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer shrink-0 ${
                 activeTab === 'flashcards'
-                  ? 'bg-[#0071CF] text-white shadow-sm dark:bg-[#FFD477] dark:text-[#122e4b]'
+                  ? 'bg-[#005b9f] text-white shadow-sm dark:bg-[#FFD477] dark:text-[#122e4b]'
                   : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
               }`}
             >

@@ -111,7 +111,7 @@ export const FlashcardsView: React.FC = () => {
           <BookMarked className="w-3.5 h-3.5 text-indigo-500" />
           <span>Maîtrisées : {masteredIds.size} / {cards.length}</span>
         </span>
-        <span className="text-[11px] text-slate-400">Cliquez sur la carte pour voir la réponse</span>
+        <span className="text-[11px] text-slate-600 dark:text-slate-300">Cliquez sur la carte pour voir la réponse</span>
       </div>
 
       {/* Interactive Flip Card */}
@@ -125,7 +125,7 @@ export const FlashcardsView: React.FC = () => {
             <span className="text-[10px] uppercase font-bold tracking-wider px-2.5 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 font-mono">
               {activeCard.languageId.toUpperCase()}
             </span>
-            <span className="text-xs text-slate-400 font-medium">
+            <span className="text-sm text-slate-600 dark:text-slate-300 font-medium">
               &bull; {activeCard.category}
             </span>
           </div>
@@ -137,8 +137,8 @@ export const FlashcardsView: React.FC = () => {
             }}
             className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
               isMastered
-                ? 'text-emerald-600 bg-emerald-50 dark:bg-emerald-950/50'
-                : 'text-slate-300 dark:text-slate-600 hover:text-slate-500'
+                ? 'text-emerald-800 bg-emerald-50 dark:bg-emerald-950/50 dark:text-emerald-300'
+                : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
             }`}
             title={isMastered ? 'Marquée comme maîtrisée' : 'Marquer comme maîtrisée'}
           >
@@ -150,7 +150,7 @@ export const FlashcardsView: React.FC = () => {
         <div className="my-auto py-4 text-center">
           {!isFlipped ? (
             <div>
-              <span className="text-[11px] font-bold text-slate-400 uppercase tracking-widest block mb-3">
+              <span className="text-xs font-bold text-slate-600 dark:text-slate-300 uppercase tracking-widest block mb-3">
                 Question
               </span>
               <h3 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white leading-relaxed">
@@ -159,14 +159,14 @@ export const FlashcardsView: React.FC = () => {
             </div>
           ) : (
             <div className="text-left animate-fadeIn">
-              <span className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-widest block mb-2">
+              <span className="text-[11px] font-bold text-emerald-800 dark:text-emerald-300 uppercase tracking-widest block mb-2">
                 Réponse & Explication
               </span>
               <p className="text-sm text-slate-700 dark:text-slate-200 leading-relaxed font-sans">
                 {activeCard.answer}
               </p>
               {activeCard.codeSnippet && (
-                <div className="mt-3 p-3 rounded-xl bg-[#1e222b] text-pink-300 font-mono text-xs border border-slate-700">
+                <div className="mt-3 p-3 rounded-xl bg-[#1e222b] text-pink-300 font-mono text-sm whitespace-pre-wrap break-words [overflow-wrap:anywhere] border border-slate-700">
                   {activeCard.codeSnippet}
                 </div>
               )}
@@ -175,7 +175,7 @@ export const FlashcardsView: React.FC = () => {
         </div>
 
         {/* Card Footer */}
-        <div className="flex items-center justify-between text-xs text-slate-400 pt-3 border-t border-slate-100 dark:border-slate-800">
+        <div className="flex items-center justify-between text-sm text-slate-600 dark:text-slate-300 pt-3 border-t border-slate-100 dark:border-slate-800">
           <div className="flex items-center gap-1.5">
             <RotateCw className="w-3.5 h-3.5" />
             <span>{isFlipped ? 'Afficher la question' : 'Afficher la réponse'}</span>
@@ -187,7 +187,7 @@ export const FlashcardsView: React.FC = () => {
                 e.stopPropagation();
                 setShowHint(!showHint);
               }}
-              className="text-[11px] text-indigo-500 hover:underline flex items-center gap-1"
+              className="text-xs text-indigo-700 dark:text-indigo-200 hover:underline flex items-center gap-1"
             >
               <HelpCircle className="w-3 h-3" />
               <span>{showHint ? activeCard.hint : 'Voir un indice'}</span>

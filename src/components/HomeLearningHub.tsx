@@ -55,7 +55,7 @@ const LABS = [
 
 export const HomeLearningHub: React.FC<HomeLearningHubProps> = ({ onNavigate, onOpenLab, onPrint, onOpenCoursePath }) => (
   <div className="space-y-7">
-    <section className="relative overflow-hidden rounded-3xl border border-sky-300/30 dark:border-sky-800 bg-gradient-to-br from-[#073e6b] via-[#075a96] to-[#087f98] text-white shadow-xl shadow-sky-950/10">
+    <section className="relative overflow-hidden rounded-3xl border border-sky-300/30 dark:border-sky-800 bg-gradient-to-br from-[#073e6b] via-[#075a96] to-[#066477] text-white shadow-xl shadow-sky-950/10">
       <div className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-cyan-300/10 blur-3xl pointer-events-none" aria-hidden="true"/>
       <div className="absolute left-1/3 -bottom-28 h-64 w-64 rounded-full bg-amber-300/10 blur-3xl pointer-events-none" aria-hidden="true"/>
       <div className="relative grid lg:grid-cols-[1.45fr_1fr] gap-8 p-6 sm:p-9 lg:p-11 items-center">
@@ -77,7 +77,7 @@ export const HomeLearningHub: React.FC<HomeLearningHubProps> = ({ onNavigate, on
             <button type="button" onClick={() => onOpenLab('xml')} className="inline-flex items-center gap-2 rounded-xl bg-amber-300 hover:bg-amber-200 px-4 py-3 text-sm font-extrabold text-slate-950 shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
               <Code2 className="w-4 h-4" aria-hidden="true"/> Expérimenter le XML
             </button>
-            <button type="button" onClick={() => onNavigate('exemples')} className="inline-flex items-center gap-2 rounded-xl border border-white/40 bg-white/10 hover:bg-white/20 px-4 py-3 text-sm font-bold text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+            <button type="button" onClick={() => onNavigate('exemples')} className="inline-flex items-center gap-2 rounded-xl border border-white/40 bg-white/10 hover:bg-white/15 px-4 py-3 text-sm font-bold text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
               Explorer les exemples commentés <ArrowRight className="w-4 h-4" aria-hidden="true"/>
             </button>
           </div>
