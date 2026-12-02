@@ -1,3 +1,5 @@
+import {renderMarkdown} from '../utils/markdown';
+import {useDraft} from '../utils/drafts';
 import { GUIDED_EXAMPLES } from '../data/examplesCatalog';
 import { LearningBridges } from './LearningBridges';
 import { SEMANTIC_EXAMPLES } from '../data/semanticHtml';
@@ -558,8 +560,8 @@ function HtmlWebSandbox({ focus = 'html' }: { focus?: 'html' | 'css' } = {}) {
   const semanticPresets: WebPreset[] = SEMANTIC_EXAMPLES.map(e => ({name:e.title, html:e.code, css:'', tip:e.explanation+' '+e.challenge}));
   const presets = focus === 'css' ? beginners : [...beginners, ...HTML_PRESETS, ...semanticPresets];
   const [selectedPreset, setSelectedPreset] = useState(0);
-  const [htmlCode, setHtmlCode] = useState(presets[0].html);
-  const [cssCode, setCssCode] = useState(presets[0].css);
+  const [htmlCode, setHtmlCode] = useDraft('studio:'+focus+':html',presets[0].html);
+  const [cssCode, setCssCode] = useDraft('studio:'+focus+':css',presets[0].css);
   const [activeEditorTab, setActiveEditorTab] = useState<'html' | 'css'>(focus);
   const loadPreset = (index: number) => {
     const preset = presets[index];
@@ -1072,7 +1074,7 @@ const XML_DEMOS = [{name: 'Bibliographie initiale', code: SAMPLE_XML_DOC},
 ];
 
 function XmlDedicatedSandbox() {
-  const [xmlContent, setXmlContent] = useState(SAMPLE_XML_DOC);
+  const [xmlContent, setXmlContent] = useDraft('studio:xml',SAMPLE_XML_DOC);
   const [isValid, setIsValid] = useState(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [convertedJson, setConvertedJson] = useState<string>('');
@@ -1207,7 +1209,7 @@ const JSON_DEMOS = [{name: 'Exemple initial', code: SAMPLE_JSON_DOC},
 ];
 
 function JsonDedicatedSandbox() {
-  const [jsonText, setJsonText] = useState(SAMPLE_JSON_DOC);
+  const [jsonText, setJsonText] = useDraft('studio:json',SAMPLE_JSON_DOC);
   const [isValid, setIsValid] = useState(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [parsedObj, setParsedObj] = useState<unknown>(null);
@@ -1395,79 +1397,8 @@ const MD_DEMOS = [{name: 'Fiche initiale', code: INITIAL_MD},
 ];
 
 function MarkdownSandbox() {
-  const [content, setContent] = useState(INITIAL_MD);
+  const [content, setContent] = useDraft('studio:markdown',INITIAL_MD);
   const previewRef = useRef<HTMLDivElement>(null);
-
-  const renderMarkdown = (text: string) => {
-    // Escaper le texte utilisateur avant les substitutions HTML (prévenir l'injection).
-    let html = text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-
-    // LaTeX blocks: $$...$$
-    html = html.replace(/\$\$([\s\S]*?)\$\$/g, (_, eq) => {
-      try {
-        return `<div class="my-4 text-center overflow-x-auto">${katex.renderToString(eq.trim(), { displayMode: true, throwOnError: false })}</div>`;
-      } catch {
-        return `<pre class="text-rose-500 font-mono text-xs">$$${eq}$$</pre>`;
-      }
-    });
-
-    // LaTeX inline: $...$
-    html = html.replace(/\$([^\$\n]+?)\$/g, (_, eq) => {
-      try {
-        return `<span class="inline-math">${katex.renderToString(eq.trim(), { displayMode: false, throwOnError: false })}</span>`;
-      } catch {
-        return `<code class="text-rose-500">$${eq}</code>`;
-      }
-    });
-
-    // Headers
-    html = html.replace(/^### (.*$)/gim, '<h3 class="text-lg font-bold text-slate-800 dark:text-slate-100 mt-4 mb-2">$1</h3>');
-    html = html.replace(/^## (.*$)/gim, '<h2 class="text-xl font-bold text-purple-700 dark:text-purple-400 mt-6 mb-3 pb-1 border-b border-purple-200 dark:border-purple-900/50">$1</h2>');
-    html = html.replace(/^# (.*$)/gim, '<h1 class="text-2xl font-extrabold text-slate-900 dark:text-white mt-2 mb-4">$1</h1>');
-
-    // Bold, Italic, Strikethrough
-    html = html.replace(/\*\*(.*?)\*\*/gim, '<strong class="font-bold text-purple-900 dark:text-purple-300">$1</strong>');
-    html = html.replace(/\*(.*?)\*/gim, '<em class="italic">$1</em>');
-    html = html.replace(/~~(.*?)~~/gim, '<del class="line-through text-slate-400">$1</del>');
-
-    // Blockquotes
-    html = html.replace(/^\> (.*$)/gim, '<blockquote class="border-l-4 border-purple-500 pl-4 py-1.5 my-3 bg-purple-50 dark:bg-purple-950/30 text-purple-950 dark:text-purple-200 italic rounded-r-lg">$1</blockquote>');
-
-    // Checkboxes
-    html = html.replace(/^- \[x\] (.*$)/gim, '<li class="flex items-center gap-2 text-slate-700 dark:text-slate-300 my-1"><span class="text-emerald-500 font-bold">✓</span> <span class="line-through text-slate-400">$1</span></li>');
-    html = html.replace(/^- \[ \] (.*$)/gim, '<li class="flex items-center gap-2 text-slate-700 dark:text-slate-300 my-1"><span class="text-slate-400">☐</span> $1</li>');
-
-    // Bullet lists
-    html = html.replace(/^- (.*$)/gim, '<li class="list-disc ml-5 my-1 text-slate-700 dark:text-slate-300">$1</li>');
-
-    // Tables
-    const tableRegex = /\|(.+)\|\n\|[-:| ]+\|\n((?:\|.+\|\n?)+)/g;
-    html = html.replace(tableRegex, (match, headerRow, bodyRows) => {
-      const headers = headerRow.split('|').map((h: string) => h.trim()).filter((h: string) => h.length > 0);
-      const rows = bodyRows.trim().split('\n').map((row: string) =>
-        row.split('|').map((c: string) => c.trim()).filter((c: string) => c.length > 0)
-      );
-
-      return `
-        <div class="overflow-x-auto my-4">
-          <table class="min-w-full text-xs text-left border border-slate-300 dark:border-slate-700 rounded-lg overflow-hidden">
-            <thead class="bg-purple-100 dark:bg-purple-950/50 text-purple-900 dark:text-purple-200 font-bold">
-              <tr>${headers.map((h: string) => `<th class="p-2 border-b border-slate-300 dark:border-slate-700">${h}</th>`).join('')}</tr>
-            </thead>
-            <tbody>
-              ${rows.map((r: string[]) => `
-                <tr class="border-b border-slate-200 dark:border-slate-800 hover:bg-purple-50/50 dark:hover:bg-purple-950/20">
-                  ${r.map((cell: string) => `<td class="p-2">${cell}</td>`).join('')}
-                </tr>
-              `).join('')}
-            </tbody>
-          </table>
-        </div>
-      `;
-    });
-
-    return html;
-  };
 
   const wordCount = content.trim() ? content.trim().split(/\s+/).length : 0;
   const charCount = content.length;
@@ -1551,7 +1482,7 @@ function MarkdownSandbox() {
 
         <div
           ref={previewRef}
-          className="flex-1 p-6 overflow-y-auto max-h-[500px] text-sm bg-white dark:bg-slate-900 prose dark:prose-invert"
+          className="structura-markdown flex-1 p-6 overflow-y-auto max-h-[500px] text-sm bg-white dark:bg-slate-900 prose dark:prose-invert"
           dangerouslySetInnerHTML={{ __html: renderMarkdown(content) }}
         />
       </div>
@@ -1593,7 +1524,7 @@ const LATEX_PRESETS = [
 ];
 
 function LatexLabSandbox() {
-  const [latexCode, setLatexCode] = useState(LATEX_PRESETS[0].code);
+  const [latexCode, setLatexCode] = useDraft('studio:latex',LATEX_PRESETS[0].code);
   const [renderedHtml, setRenderedHtml] = useState('');
   const [error, setError] = useState<string | null>(null);
 

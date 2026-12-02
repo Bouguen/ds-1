@@ -1,3 +1,5 @@
+import {renderMarkdown} from './markdown';
+import {transformXslt} from './xslt';
 import katex from 'katex';
 
 export type Stages = { middle:string; label:string; web?:string; math?:string; note:string; error?:string };
@@ -80,8 +82,8 @@ export function produceStages(lang:string,code:string):Stages {
     }
     if(lang==='yaml')return {middle:code,label:'Indentation YAML',note:'La structure dépend des blancs. Aucun rendu final natif n’existe et aucune validation complète YAML n’est effectuée ici.'};
     if(lang==='markdown'){
-      const h=simpleMarkdown(code);
-      return {middle:h,label:'HTML pédagogique généré',web:htmlPage(h),note:'Transformation Markdown simplifiée. Les extensions comme les tableaux et les cases à cocher exigent un moteur plus complet.'};
+      const h=renderMarkdown(code);
+      return {middle:h,label:'HTML pédagogique généré',web:htmlPage(h),note:'Markdown analysé avec Marked (GFM), puis nettoyé avant affichage.'};
     }
     if(lang==='latex'){
       const rendered=katex.renderToString(code,{displayMode:true,throwOnError:true,trust:false});
@@ -101,15 +103,18 @@ export function produceStages(lang:string,code:string):Stages {
     if(lang==='xslt'){
       const d=parseXml(code);
       if(d.documentElement.namespaceURI!=='http://www.w3.org/1999/XSL/Transform')return {middle:code,label:'Fragment XSLT',note:'Une feuille XSLT complète est nécessaire pour une transformation.'};
-      if(typeof XSLTProcessor==='undefined')return {middle:code,label:'Feuille XSLT',note:'Le moteur XSLT 1.0 n’est pas disponible dans ce navigateur.'};
-      const p=new XSLTProcessor();p.importStylesheet(d);
-      const source=parseXml('<bibliotheque><livre><titre>XML pour tous</titre><auteur>Amine</auteur></livre><livre><titre>Web Basics</titre><auteur>Salma</auteur></livre></bibliotheque>');
-      const output=p.transformToDocument(source);
-      if(!output)throw Error('La transformation n’a produit aucun document.');
-      const markup=new XMLSerializer().serializeToString(output);
-      return {middle:markup,label:'HTML/XML produit par XSLT',web:markup,note:'La feuille XSLT 1.0 est appliquée à un catalogue XML de démonstration.'};
+      return {middle:code,label:'Feuille XSLT',note:'La transformation est exécutée par le moteur JavaScript local dans l’aperçu.'};
     }
     if(lang==='dtd')return {middle:code,label:'Déclarations de grammaire XML',note:'Une DTD définit une grammaire ; elle ne produit pas seule une page Web. La validation réclame un moteur dédié.'};
     return {middle:code,label:'Résultat intermédiaire',note:'Aucun rendu navigateur natif disponible pour ce format.'};
   }catch(error){return {middle:'',label:'Diagnostic',error:String(error),note:'Le code ne peut pas être interprété de manière fiable en l’état.'};}
+}
+
+export async function produceXsltStages(code:string):Promise<Stages>{
+  try{
+    const d=parseXml(code);if(d.documentElement.namespaceURI!=='http://www.w3.org/1999/XSL/Transform'||!['stylesheet','transform'].includes(d.documentElement.localName))return {middle:code,label:'Fragment XSLT',note:'Une feuille complète est nécessaire.'};
+    const xml='<bibliotheque><livre><titre>XML pour tous</titre><auteur>Amine</auteur></livre><livre><titre>Web Basics</titre><auteur>Salma</auteur></livre></bibliotheque>';
+    const markup=await transformXslt(xml,code);
+    return {middle:markup,label:'HTML/XML produit par XSLT',web:markup,note:'Transformation locale sur un catalogue XML de démonstration.'};
+  }catch(e){return {middle:'',label:'Diagnostic XSLT',error:String(e),note:'Vérifiez la feuille XSLT 1.0 et les limites de l’atelier.'};}
 }

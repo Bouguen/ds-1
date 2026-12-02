@@ -1,3 +1,4 @@
+import {transformXslt} from '../utils/xslt';
 import React, { useMemo, useState } from 'react';
 import { ArrowRight, BookOpen, CheckCircle2, Code2, RotateCcw, Play, Layers3, ChevronDown } from 'lucide-react';
 import { TRANSVERSAL_PROJECTS, type TransversalProject, type ProjectFile } from '../data/transversalProjects';
@@ -13,7 +14,7 @@ function parseXML(text: string): Document {
   if (error) throw new Error('XML mal formé : ' + (error.textContent || 'Erreur XML').trim().slice(0,260));
   return doc;
 }
-function transform(project: TransversalProject, edited: Record<string,string>): RunResult {
+async function transform(project: TransversalProject, edited: Record<string,string>): Promise<RunResult> {
   const get = (name: string) => edited[name] || '';
   if (project.kind === 'json-web') {
     const parsed: unknown = JSON.parse(get('evenements.json'));
@@ -46,18 +47,7 @@ function transform(project: TransversalProject, edited: Record<string,string>): 
     while ((node = evaluation.iterateNext()) && values.length < 100) values.push(node.nodeType === Node.ATTRIBUTE_NODE ? (node.nodeValue || '') : (node.textContent || '').trim());
     queryResult = values.length ? values.join(' | ') : 'Aucun nœud trouvé.';
   }
-  if (typeof XSLTProcessor === 'undefined') return {
-    output:'',
-    queryResult,
-    notice:'XML analysé, XPath 1.0 exécuté. XSLT 1.0 n’est pas pris en charge dans ce navigateur : la transformation HTML ne peut pas être affichée ici.'
-  };
-  const stylesheet = parseXML(get('catalogue.xsl'));
-  if (stylesheet.documentElement.namespaceURI !== 'http://www.w3.org/1999/XSL/Transform') throw new Error('La feuille doit utiliser le namespace XSLT officiel.');
-  const processor = new XSLTProcessor();
-  processor.importStylesheet(stylesheet);
-  const result = processor.transformToDocument(source);
-  if (!result) throw new Error('La transformation XSLT n’a produit aucun document.');
-  const serialized = new XMLSerializer().serializeToString(result);
+  const serialized = await transformXslt(get('catalogue.xml'),get('catalogue.xsl'));
   const css = get('catalogue.css').replace(/<\/style/gi,'<\\/style');
   const output = serialized.includes('</head>') ? serialized.replace('</head>','<style>' + css + '</style></head>') : '<style>' + css + '</style>' + serialized;
   return {output,queryResult,notice:'XML analysé, XPath 1.0 exécuté, HTML généré par XSLT 1.0.'};
@@ -76,16 +66,18 @@ export const TransversalProjectsView: React.FC = () => {
   const [complete,setComplete] = useState<string[]>([]);
   const [result,setResult] = useState<RunResult | null>(null);
   const [error,setError] = useState('');
+  const [busy,setBusy]=useState(false);
   const file: ProjectFile = project.files.find(f => f.name === fileName) || project.files[0];
   const count = useMemo(() => project.steps.length, [project]);
   const choose = (next: TransversalProject) => {
     setChosen(next.id); setEdited(initialFiles(next)); setFileName(next.files[0].name);
     setStep(0);setComplete([]);setResult(null);setError('');
   };
-  const run = () => {
-    setResult(null);setError('');
-    try { setResult(transform(project, edited)); }
+  const run = async () => {
+    setBusy(true);setResult(null);setError('');
+    try { setResult(await transform(project, edited)); }
     catch (err) { setError(err instanceof Error ? err.message : String(err)); }
+    finally {setBusy(false);}
   };
   const reset = () => {setEdited(initialFiles(project));setResult(null);setError('');setComplete([]);setStep(0);};
   const markComplete = () => setComplete(previous => previous.includes(String(step)) ? previous : [...previous,String(step)]);
@@ -129,7 +121,7 @@ export const TransversalProjectsView: React.FC = () => {
             <p className="text-xs text-slate-600 dark:text-slate-300">L’éditeur conserve la source originale, y compris les espaces significatifs.</p>
           </details>
           <div className="flex flex-wrap gap-2">
-            <button type="button" onClick={run} className="inline-flex items-center gap-2 rounded-xl bg-sky-700 hover:bg-sky-800 px-4 py-3 text-sm font-extrabold text-white"><Play className="w-4 h-4"/> Exécuter le projet</button>
+            <button type="button" onClick={run} disabled={busy} className="inline-flex items-center gap-2 rounded-xl bg-sky-700 hover:bg-sky-800 px-4 py-3 text-sm font-extrabold text-white"><Play className="w-4 h-4"/> Exécuter le projet</button>
             <button type="button" onClick={reset} className="inline-flex items-center gap-2 rounded-xl border border-slate-300 dark:border-slate-700 px-4 py-3 text-sm font-bold"><RotateCcw className="w-4 h-4"/> Restaurer les fichiers</button>
           </div>
         </div>

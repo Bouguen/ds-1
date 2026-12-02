@@ -1,3 +1,5 @@
+import {transformXslt} from '../utils/xslt';
+import {useDraft} from '../utils/drafts';
 import React, { useState } from 'react';
 import { CodeBlock } from './CodeBlock';
 import { formatExampleCode } from '../utils/formatExampleCode';
@@ -35,40 +37,29 @@ function parseXml(text:string):Document {
 }
 export const XmlTransformationLab:React.FC=()=>{
   const [selected,setSelected]=useState(0);
-  const [xml,setXml]=useState(PRESETS[0].xml);
-  const [xsl,setXsl]=useState(PRESETS[0].xsl);
+  const [xml,setXml]=useDraft('xslt:xml',PRESETS[0].xml);
+  const [xsl,setXsl]=useDraft('xslt:xsl',PRESETS[0].xsl);
+  const [busy,setBusy]=useState(false);
   const [result,setResult]=useState('');
   const [message,setMessage]=useState('');
   const [isError,setIsError]=useState(false);
   const [copied,setCopied]=useState(false);
   const [executionCount,setExecutionCount]=useState(0);
   const load=(i:number)=>{setSelected(i);setXml(PRESETS[i].xml);setXsl(PRESETS[i].xsl);setResult('');setMessage('');setIsError(false);setCopied(false);};
-  const run=()=>{
+  const run=async()=>{
+    setBusy(true);
     setResult('');
     setIsError(false);
     setCopied(false);
     try {
-      const source=parseXml(xml);
-      const stylesheet=parseXml(xsl);
-      if(stylesheet.documentElement.namespaceURI !== 'http://www.w3.org/1999/XSL/Transform' || !['stylesheet','transform'].includes(stylesheet.documentElement.localName)) {
-        throw new Error('La racine doit être xsl:stylesheet ou xsl:transform dans l’espace de noms officiel XSLT.');
-      }
-      if(typeof XSLTProcessor==='undefined') {
-        setMessage('Le moteur XSLT natif n’est pas disponible dans ce navigateur. Le code reste consultable et modifiable; utilisez un processeur XSLT 1.0 externe pour exécuter.');
-        return;
-      }
-      const processor=new XSLTProcessor();
-      processor.importStylesheet(stylesheet);
-      const output=processor.transformToDocument(source);
-      if(!output || output.getElementsByTagName('parsererror').length) throw new Error('La transformation a produit une erreur : vérifiez les règles XSLT et les expressions XPath.');
-      const serialized=new XMLSerializer().serializeToString(output);
+      const serialized=await transformXslt(xml,xsl);
       setResult(serialized);
       setExecutionCount(n => n + 1);
       setMessage('Transformation XSLT exécutée dans le navigateur.');
     } catch(error) {
       setIsError(true);
       setMessage('Erreur : '+(error instanceof Error ? error.message : String(error)));
-    }
+    } finally {setBusy(false);}
   };
   const download = () => {
     if(!result) return;
@@ -94,7 +85,7 @@ export const XmlTransformationLab:React.FC=()=>{
       {['1. XML source','2. XPath / XSLT','3. Transformation','4. Résultat HTML'].map((label,i)=><div key={i} className={'rounded-xl p-3 '+(i%2?'bg-sky-700 text-white':'bg-sky-100 text-sky-900 dark:bg-sky-950 dark:text-sky-100')}>{label}</div>)}
     </div>
     <label className="block text-sm font-bold">Choisir un scénario
-      <select aria-label="Scénario de transformation" value={selected} onChange={e=>load(Number(e.target.value))} className="block mt-2 w-full sm:w-80 border border-slate-300 dark:border-slate-700 rounded-lg p-2 bg-white dark:bg-slate-800">
+      <select aria-label="Scénario de transformation" disabled={busy} value={selected} onChange={e=>load(Number(e.target.value))} className="block mt-2 w-full sm:w-80 border border-slate-300 dark:border-slate-700 rounded-lg p-2 bg-white dark:bg-slate-800">
         {PRESETS.map((p,i)=><option key={i} value={i}>{p.name}</option>)}
       </select>
     </label>
@@ -102,10 +93,10 @@ export const XmlTransformationLab:React.FC=()=>{
     <p className="text-xs text-slate-500 dark:text-slate-400">Repérez les instructions <code>xsl:template</code>, <code>xsl:value-of</code>, <code>xsl:for-each</code>, <code>xsl:sort</code> et <code>xsl:apply-templates</code> dans les exemples. Modifiez les règles puis relancez la transformation pour comparer les résultats.</p>
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
       <label className="text-sm font-bold">Document XML
-        <textarea spellCheck={false} aria-label="Source XML de transformation" value={xml} onChange={e=>{setXml(e.target.value);setResult('');setMessage('');}} className="mt-2 w-full h-48 p-3 font-mono text-xs bg-[#171c26] text-slate-100 rounded-xl border border-slate-700"/>
+        <textarea spellCheck={false} aria-label="Source XML de transformation" disabled={busy} value={xml} onChange={e=>{setXml(e.target.value);setResult('');setMessage('');}} className="mt-2 w-full h-48 p-3 font-mono text-xs bg-[#171c26] text-slate-100 rounded-xl border border-slate-700"/>
       </label>
       <label className="text-sm font-bold">Feuille XSLT 1.0
-        <textarea spellCheck={false} aria-label="Feuille XSLT de transformation" value={xsl} onChange={e=>{setXsl(e.target.value);setResult('');setMessage('');}} className="mt-2 w-full h-48 p-3 font-mono text-xs bg-[#171c26] text-slate-100 rounded-xl border border-slate-700"/>
+        <textarea spellCheck={false} aria-label="Feuille XSLT de transformation" disabled={busy} value={xsl} onChange={e=>{setXsl(e.target.value);setResult('');setMessage('');}} className="mt-2 w-full h-48 p-3 font-mono text-xs bg-[#171c26] text-slate-100 rounded-xl border border-slate-700"/>
       </label>
     </div>
     <details className="rounded-xl border border-slate-200 dark:border-slate-800 p-3">
@@ -117,8 +108,8 @@ export const XmlTransformationLab:React.FC=()=>{
       <p className="text-xs text-slate-600 dark:text-slate-300">L’indentation n’altère pas les documents réellement utilisés pour la transformation.</p>
     </details>
     <div className="flex flex-wrap gap-2">
-      <button type="button" onClick={run} className="rounded-lg bg-indigo-700 text-white font-bold text-sm px-4 py-2 hover:bg-indigo-800">Exécuter la transformation</button>
-      <button type="button" onClick={()=>load(selected)} className="rounded-lg border border-slate-300 dark:border-slate-700 text-sm px-4 py-2">Restaurer le scénario</button>
+      <button type="button" onClick={run} disabled={busy} className="rounded-lg bg-indigo-700 text-white font-bold text-sm px-4 py-2 hover:bg-indigo-800" >{busy?'Transformation en cours…':'Exécuter la transformation'}</button>
+      <button type="button" disabled={busy} onClick={()=>load(selected)} className="rounded-lg border border-slate-300 dark:border-slate-700 text-sm px-4 py-2">Restaurer le scénario</button>
       {result && <>
         <button type="button" onClick={copy} className="rounded-lg border border-sky-300 dark:border-sky-800 text-sm px-4 py-2 hover:bg-sky-50 dark:hover:bg-sky-950">{copied ? 'Code copié' : 'Copier le résultat'}</button>
         <button type="button" onClick={download} className="rounded-lg border border-emerald-300 dark:border-emerald-800 text-sm px-4 py-2 hover:bg-emerald-50 dark:hover:bg-emerald-950">Télécharger le HTML</button>
@@ -129,6 +120,6 @@ export const XmlTransformationLab:React.FC=()=>{
       <div><h3 className="text-sm font-bold mb-2">Code produit · exécution n° {executionCount}</h3><div className="max-h-80 overflow-auto"><CodeBlock code={formatExampleCode(result,'html')} language="html"/></div></div>
       <div><h3 className="text-sm font-bold mb-2">Aperçu isolé</h3><iframe title="Résultat de transformation XSLT" sandbox="" srcDoc={result} className="w-full h-64 border border-slate-200 rounded-lg bg-white"/></div>
     </div>}
-    <p className="text-xs text-slate-500 dark:text-slate-400">Le rendu HTML s’affiche dans une iframe isolée sans scripts autorisés. Le moteur XSLT intégré dépend du navigateur ; XSLT 2.0, XSLT 3.0 et XQuery nécessitent d’autres moteurs.</p>
+    <p className="text-xs text-slate-500 dark:text-slate-400">Le rendu HTML s’affiche dans une iframe isolée sans scripts autorisés. Le moteur JavaScript local est indépendant de XSLTProcessor. Il couvre les exercices XSLT 1.0 sans garantie de conformité exhaustive ; les documents externes et extensions sont désactivés.</p>
   </section>;
 };
