@@ -10,6 +10,16 @@ const assert=require('node:assert/strict');
   const paragraph=page.locator('#html p').first();
   const initial=await paragraph.evaluate(el=>parseFloat(getComputedStyle(el).fontSize));
   assert(initial>=14,'Texte mobile lisible');
+  for (const value of ['90','80']) {
+    await size.selectOption(value);
+    const reduced=await paragraph.evaluate(el=>parseFloat(getComputedStyle(el).fontSize));
+    assert(Math.abs(reduced-initial*Number(value)/100)<0.5,'Réduction effective '+value+' % : '+initial+' -> '+reduced);
+    await page.reload({waitUntil:'networkidle'});
+    assert.equal(await size.inputValue(),value,'Préférence de réduction mémorisée');
+  }
+  await size.selectOption('100');
+  const restored=await paragraph.evaluate(el=>parseFloat(getComputedStyle(el).fontSize));
+  assert(Math.abs(restored-initial)<0.5,'Retour à la taille normale');
   await size.selectOption('150');
   const increased=await paragraph.evaluate(el=>parseFloat(getComputedStyle(el).fontSize));
   assert(increased>=initial*1.4,'Agrandissement effectif : '+initial+' -> '+increased);
@@ -17,7 +27,7 @@ const assert=require('node:assert/strict');
   assert.equal(await size.inputValue(),'150','Préférence mémorisée');
   for(const width of [390,320]){
    await page.setViewportSize({width,height:844});
-   for(const value of ['100','150','200']){
+   for(const value of ['80','90','100','150','200']){
     await size.selectOption(value);
     for(const route of ['/','/exemples/xml','/laboratoire/html','/quiz/css','/flashcards','/passerelles','/comparatifs']){
      await page.goto(base+route,{waitUntil:'networkidle'});
