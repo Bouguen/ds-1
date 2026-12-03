@@ -1,3 +1,5 @@
+import {TECHNOLOGY_ORDER,LANGUAGE_NAMES} from '../data/languageOrder';
+import {useDraft} from '../utils/drafts';
 import React, { useState } from 'react';
 import { FLASHCARDS_DATA } from '../data/flashcardsData';
 import {
@@ -17,47 +19,50 @@ export const FlashcardsView: React.FC = () => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isFlipped, setIsFlipped] = useState(false);
   const [showHint, setShowHint] = useState(false);
-  const [masteredIds, setMasteredIds] = useState<Set<string>>(new Set());
+  const [mastered, setMastered] = useDraft<string[]>('flashcards:mastered',[]);
+  const masteredIds=new Set(mastered);
   const [filterLang, setFilterLang] = useState<string>('all');
+  const [reviewOnly,setReviewOnly]=useState(false);
 
-  const filteredCards = filterLang === 'all'
-    ? cards
-    : cards.filter(c => c.languageId === filterLang);
+  const languageCards=cards.filter(c=>filterLang==='all'||c.languageId===filterLang);
+  const filteredCards = languageCards.filter(c=>!reviewOnly||!masteredIds.has(c.id));
 
-  const activeCard = filteredCards[currentIndex] || filteredCards[0];
+  const safeIndex=Math.min(currentIndex,Math.max(0,filteredCards.length-1));
+  const activeCard = filteredCards[safeIndex];
 
   const handleNext = () => {
     setIsFlipped(false);
     setShowHint(false);
-    setCurrentIndex(prev => (prev + 1) % filteredCards.length);
+    setCurrentIndex((safeIndex+1)%filteredCards.length);
   };
 
   const handlePrev = () => {
     setIsFlipped(false);
     setShowHint(false);
-    setCurrentIndex(prev => (prev - 1 + filteredCards.length) % filteredCards.length);
+    setCurrentIndex((safeIndex-1+filteredCards.length)%filteredCards.length);
   };
 
   const toggleMastered = (id: string) => {
-    setMasteredIds(prev => {
+    if(reviewOnly){setIsFlipped(false);setShowHint(false);setCurrentIndex(safeIndex);}
+    setMastered(prev => {
       const next = new Set(prev);
       if (next.has(id)) next.delete(id);
       else next.add(id);
-      return next;
+      return [...next];
     });
   };
 
   const handleShuffle = () => {
     setIsFlipped(false);
     setShowHint(false);
-    setCards([...cards].sort(() => Math.random() - 0.5));
+    const shuffled=[...cards];for(let i=shuffled.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]];}setCards(shuffled);
     setCurrentIndex(0);
   };
 
   if (!activeCard) {
     return (
       <div className="max-w-xl mx-auto py-12 text-center text-sm text-slate-500">
-        Aucune carte disponible pour ce filtre.
+        Aucune carte disponible pour ce filtre. <button type="button" className="ml-2 underline text-sky-800 dark:text-sky-200" onClick={()=>{setFilterLang('all');setReviewOnly(false);setCurrentIndex(0);}}>Afficher toutes les cartes</button>
       </div>
     );
   }
@@ -70,23 +75,17 @@ export const FlashcardsView: React.FC = () => {
       <div className="flex flex-wrap items-center justify-between gap-3 text-xs">
         <div className="flex items-center gap-2">
           <span className="font-semibold text-slate-600 dark:text-slate-400">Filtrer par :</span>
-          <select
+          <select aria-label="Filtrer les flashcards par technologie"
             value={filterLang}
             onChange={(e) => {
               setFilterLang(e.target.value);
               setCurrentIndex(0);
-              setIsFlipped(false);
+              setIsFlipped(false);setShowHint(false);
             }}
             className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1 text-slate-700 dark:text-slate-200 font-medium cursor-pointer"
           >
             <option value="all">Tous les langages ({FLASHCARDS_DATA.length})</option>
-            <option value="html">HTML</option>
-            <option value="xml">XML</option>
-            <option value="json">JSON</option>
-            <option value="markdown">Markdown</option>
-            <option value="latex">LaTeX</option>
-            <option value="css">CSS</option>
-            <option value="yaml">YAML</option>
+            {TECHNOLOGY_ORDER.map(id=><option key={id} value={id}>{LANGUAGE_NAMES[id]} ({cards.filter(c=>c.languageId===id).length})</option>)}
           </select>
         </div>
 
@@ -100,16 +99,17 @@ export const FlashcardsView: React.FC = () => {
             <span>Mélanger</span>
           </button>
           <span className="font-mono text-slate-500 dark:text-slate-400">
-            {currentIndex + 1} / {filteredCards.length}
+            {safeIndex+1} / {filteredCards.length}
           </span>
         </div>
       </div>
 
+      <label className="flex items-center gap-2 text-sm font-semibold"><input type="checkbox" checked={reviewOnly} onChange={e=>{setReviewOnly(e.target.checked);setCurrentIndex(0);setIsFlipped(false);setShowHint(false);}}/> Ne réviser que les cartes non maîtrisées</label>
       {/* Progress pill */}
       <div className="flex items-center justify-between text-xs px-1 text-slate-500">
         <span className="flex items-center gap-1.5">
           <BookMarked className="w-3.5 h-3.5 text-indigo-500" />
-          <span>Maîtrisées : {masteredIds.size} / {cards.length}</span>
+          <span>Maîtrisées : {languageCards.filter(c=>masteredIds.has(c.id)).length} / {languageCards.length}</span>
         </span>
         <span className="text-[11px] text-slate-600 dark:text-slate-300">Cliquez sur la carte pour voir la réponse</span>
       </div>
@@ -140,7 +140,7 @@ export const FlashcardsView: React.FC = () => {
                 ? 'text-emerald-800 bg-emerald-50 dark:bg-emerald-950/50 dark:text-emerald-300'
                 : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
             }`}
-            title={isMastered ? 'Marquée comme maîtrisée' : 'Marquer comme maîtrisée'}
+            aria-pressed={isMastered} aria-label={isMastered ? 'Retirer des cartes maîtrisées' : 'Marquer comme maîtrisée'} title={isMastered ? 'Marquée comme maîtrisée' : 'Marquer comme maîtrisée'}
           >
             <CheckCircle className="w-5 h-5" />
           </button>
@@ -176,10 +176,10 @@ export const FlashcardsView: React.FC = () => {
 
         {/* Card Footer */}
         <div className="flex items-center justify-between text-sm text-slate-600 dark:text-slate-300 pt-3 border-t border-slate-100 dark:border-slate-800">
-          <div className="flex items-center gap-1.5">
+          <button type="button" onClick={e=>{e.stopPropagation();setIsFlipped(v=>!v)}} className="flex items-center gap-1.5 rounded focus-visible:outline focus-visible:outline-2">
             <RotateCw className="w-3.5 h-3.5" />
             <span>{isFlipped ? 'Afficher la question' : 'Afficher la réponse'}</span>
-          </div>
+          </button>
 
           {activeCard.hint && !isFlipped && (
             <button

@@ -1,8 +1,10 @@
+import { EXPANDED_QUESTIONS } from './assessmentExpansion';
 import { SEMANTIC_QUESTIONS } from './semanticHtml';
 import { QuizQuestion } from '../types';
 
 export const QUIZ_QUESTIONS: QuizQuestion[] = [
   ...SEMANTIC_QUESTIONS,
+  ...EXPANDED_QUESTIONS,
   {
     id: 'q1',
     languageId: 'html',

@@ -1,3 +1,6 @@
+import {readRoute,routePath,isCoreLanguage} from './utils/routes';
+import type {LabTechnology} from './components/GuidedPractice';
+import {writeDraft} from './utils/drafts';
 import React, { useState, useEffect } from 'react';
 import { ActiveTab, LanguageId } from './types';
 import { LANGUAGES_DATA } from './data/languagesData';
@@ -20,7 +23,15 @@ import {
 } from 'lucide-react';
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState<ActiveTab>('fiches');
+  const [route,setRoute]=useState(readRoute);
+  const activeTab=route.tab;
+  const navigate=(tab:ActiveTab,language='all',replace=false)=>{
+    const path=routePath(tab,language);
+    if(window.location.pathname!==path)window.history[replace?'replaceState':'pushState'](null,'',path);
+    setRoute(readRoute(path));
+  };
+  const setActiveTab=(tab:ActiveTab)=>navigate(tab);
+  useEffect(()=>{const onPop=()=>setRoute(readRoute());window.addEventListener('popstate',onPop);return()=>window.removeEventListener('popstate',onPop);},[]);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [isDark, setIsDark] = useState(() => {
@@ -28,14 +39,15 @@ export default function App() {
       const saved = localStorage.getItem('ds-theme');
       if (saved === 'dark') return true;
       if (saved === 'light') return false;
-      return window.matchMedia('(prefers-color-scheme: dark)').matches;
+      return true;
     } catch {
-      return false;
+      return true;
     }
   });
   const [isPrintModalOpen, setIsPrintModalOpen] = useState(false);
-  const [sandboxInitialLang, setSandboxInitialLang] = useState<LanguageId>('html');
-  const [resourceLanguage, setResourceLanguage] = useState<string>('all');
+  const sandboxInitialLang:LabTechnology=route.tab==='sandboxes'&&route.language!=='all'?route.language as LabTechnology:'html';
+  const resourceLanguage=route.language;
+  const setSandboxInitialLang=(id:LabTechnology)=>navigate('sandboxes',id);
   const [coursePathRequest, setCoursePathRequest] = useState<{id: LanguageId; sequence: number} | null>(null);
 
   // Dark mode effect
@@ -58,7 +70,7 @@ export default function App() {
   const handleSelectLanguage = (id: LanguageId) => {
     setSearchQuery('');
     setSelectedCategory('all');
-    setActiveTab('fiches');
+    navigate('fiches',id);
     requestAnimationFrame(() => requestAnimationFrame(() => {
       const heading = document.getElementById('course-title-' + id);
       if (!heading) return;
@@ -81,17 +93,29 @@ export default function App() {
   };
 
   // Open sandbox for a specific language
-  const handleOpenSandbox = (langId: string) => {
-    setSandboxInitialLang(langId as LanguageId);
-    setActiveTab('sandboxes');
+  const handleOpenSandbox = (langId: string,code?:string) => {
+    if(code!==undefined&&langId!=='yaml'){
+      const key=langId==='html'?'studio:html:html':langId==='css'?'studio:css:css':'studio:'+langId;
+      writeDraft(key,code);
+    }
+    navigate('sandboxes',langId);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleOpenResources = (languageId: string) => {
-    setResourceLanguage(languageId);
-    setActiveTab('resources');
+    navigate('resources',languageId);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
+
+  useEffect(()=>{
+    if(route.tab!=='fiches'||!isCoreLanguage(route.language))return;
+    setSearchQuery('');setSelectedCategory('all');
+    const frame=requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      const heading=document.getElementById('course-title-'+route.language);
+      if(heading){heading.scrollIntoView({block:'start',behavior:'instant'});heading.focus({preventScroll:true});}
+    }));
+    return()=>cancelAnimationFrame(frame);
+  },[route.tab,route.language]);
 
   // Filter languages
   const filteredLanguages = LANGUAGES_DATA.filter((lang) => {
@@ -123,10 +147,11 @@ export default function App() {
 
   return (
     <div className="min-h-screen flex flex-col bg-[#f1f3f5] dark:bg-slate-950 text-slate-800 dark:text-slate-100 transition-colors">
+      <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:bg-white focus:text-slate-900 focus:p-3 focus:rounded-lg">Aller au contenu principal</a>
       {/* Header */}
       <Header
         activeTab={activeTab}
-        setActiveTab={(tab) => { if (tab === 'resources') setResourceLanguage('all'); if (tab === 'fiches') handleGoHome(); else setActiveTab(tab); }}
+        setActiveTab={(tab) => { if (tab === 'fiches') handleGoHome(); else {setActiveTab(tab);window.scrollTo({top:0,behavior:'instant'});} }}
         onGoHome={handleGoHome}
         searchQuery={searchQuery}
         setSearchQuery={setSearchQuery}
@@ -139,7 +164,7 @@ export default function App() {
       />
 
       {/* Main Content Area */}
-      <main className="flex-1">
+      <main id="main-content" tabIndex={-1} className="flex-1">
         {/* Tab 1: FICHES DE COURS */}
         {activeTab === 'fiches' && (
           <div className="max-w-7xl mx-auto px-4 py-8 space-y-8">
@@ -215,11 +240,12 @@ export default function App() {
           </div>
         )}
 
-        {activeTab === 'exemples' && <ExamplesLibrary />}
+        {activeTab === 'exemples' && <ExamplesLibrary initialLanguage={route.language} onLanguageChange={id=>navigate('exemples',id,true)} />}
 
         {activeTab === 'projects' && <TransversalProjectsView />}
 
-        {activeTab === 'resources' && <ResourcesDirectory initialLanguage={resourceLanguage} onOpenLab={handleOpenSandbox} onOpenCourse={handleSelectLanguage} />}
+        {activeTab === 'bridges' && <ResourcesDirectory key="bridges" initialDisplay="bridges" initialLanguage={resourceLanguage} onOpenLab={handleOpenSandbox} onOpenCourse={handleSelectLanguage} />}
+        {activeTab === 'resources' && <ResourcesDirectory key="resources" initialLanguage={resourceLanguage} onOpenLab={handleOpenSandbox} onOpenCourse={handleSelectLanguage} />}
 
         {/* Tab 2: BACS À SABLE INTERACTIFS */}
         {activeTab === 'sandboxes' && (
@@ -234,7 +260,7 @@ export default function App() {
 
         {/* Tab 4: QUIZ DS */}
         {activeTab === 'quiz' && (
-          <QuizView onSwitchToFiches={() => setActiveTab('fiches')} />
+          <QuizView key={route.language} initialLanguage={route.language} onSwitchToFiches={() => setActiveTab('fiches')} />
         )}
 
         {/* Tab 5: FLASHCARDS */}

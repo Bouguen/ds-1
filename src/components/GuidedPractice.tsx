@@ -1,3 +1,5 @@
+import {readDraft,writeDraft} from '../utils/drafts';
+import { LearningBridges } from './LearningBridges';
 import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, ArrowRight, BookOpen, Check, CheckCircle2, ClipboardCopy, Code2, Download, Eye, Maximize2, Minimize2, Pencil, RotateCcw, Search, Sparkles } from 'lucide-react';
 import { CodeBlock } from './CodeBlock';
@@ -64,7 +66,7 @@ export const GuidedPractice:React.FC<{language:LabTechnology}>=({language})=>{
   ),[examples,level,search]);
   const [choice,setChoice]=useState('');
   const example=visible.find(item=>item.id===choice)||visible[0];
-  const [code,setCode]=useState(example?.code||'');
+  const [code,setCode]=useState(()=>example?readDraft('guided:'+example.id,example.code):'');
   const [editorView,setEditorView]=useState<'edit'|'formatted'|'original'>('edit');
   const [layout,setLayout]=useState<'split'|'stack'|'code'|'result'>('split');
   const [expanded,setExpanded]=useState(false);
@@ -72,21 +74,21 @@ export const GuidedPractice:React.FC<{language:LabTechnology}>=({language})=>{
   const [feedback,setFeedback]=useState<Feedback|null>(null);
   const [copyStatus,setCopyStatus]=useState('');
   const [downloadStatus,setDownloadStatus]=useState('');
-  const [completed,setCompleted]=useState<string[]>([]);
+  const [completed,setCompleted]=useState<string[]>(()=>readDraft('guided-completed:'+language,[]));
   const concept=CONCEPTS[language];
   const formattedCode=useMemo(()=>formatExampleCode(code,language),[code,language]);
   const selectedPosition=Math.max(0,visible.findIndex(item=>item.id===example?.id));
 
   useEffect(()=>{
     setChoice('');setLevel('Tous');setSearch('');
-    setCode(examples[0]?.code||'');setEditorView('edit');setLayout('split');
+    setCode(examples[0]?readDraft('guided:'+examples[0].id,examples[0].code):'');setEditorView('edit');setLayout('split');
     setExplanation(false);setFeedback(null);setCopyStatus('');setDownloadStatus('');
-    setCompleted([]);
+    setCompleted(readDraft('guided-completed:'+language,[]));
   },[language]);
 
   const selectExample=(id:string)=>{
     const selected=examples.find(item=>item.id===id);
-    setChoice(id);setCode(selected?.code||'');setFeedback(null);
+    setChoice(id);setCode(selected?readDraft('guided:'+selected.id,selected.code):'');setFeedback(null);
     setCopyStatus('');setDownloadStatus('');
   };
   const changeFilters=(nextLevel:string,nextSearch:string)=>{
@@ -94,7 +96,7 @@ export const GuidedPractice:React.FC<{language:LabTechnology}>=({language})=>{
     const next=examples.find(item=>(nextLevel==='Tous'||item.level===nextLevel)
       &&(!nextSearch.trim()||[item.title,item.explanation,item.category,item.code,item.audience||'']
         .join(' ').toLocaleLowerCase('fr').includes(nextSearch.trim().toLocaleLowerCase('fr'))));
-    setChoice(next?.id||'');setCode(next?.code||'');setFeedback(null);
+    setChoice(next?.id||'');setCode(next?readDraft('guided:'+next.id,next.code):'');setFeedback(null);
     setCopyStatus('');setDownloadStatus('');
   };
   const copy=async(pretty=false)=>{
@@ -229,7 +231,7 @@ export const GuidedPractice:React.FC<{language:LabTechnology}>=({language})=>{
           </div>
           {editorView==='edit'? <>
             <label htmlFor="guided-code" className="sr-only">Modifier le code de l’exemple</label>
-            <textarea id="guided-code" spellCheck={false} value={code} onChange={e=>{setCode(e.target.value);setFeedback(null);setCopyStatus('');}}
+            <textarea id="guided-code" spellCheck={false} value={code} onChange={e=>{setCode(e.target.value);writeDraft('guided:'+example.id,e.target.value);setFeedback(null);setCopyStatus('');}}
               className={'w-full resize-y min-h-64 rounded-xl bg-[#171c26] text-slate-100 font-mono text-[13px] leading-relaxed p-4 border border-slate-700 focus:outline focus:outline-2 focus:outline-sky-500 '+(expanded?'h-[65vh]':'h-[clamp(260px,42vh,440px)]')}/>
           </> : <div data-testid="guided-formatted-code" className={(expanded?'max-h-[65vh]':'max-h-[440px]')+' overflow-auto [&>div]:my-0 [&>div>div:last-child]:max-h-none'}>
             <CodeBlock code={editorView==='formatted'?formattedCode:code} language={language==='xhtml'||language==='xslt'?'xml':language} title={editorView==='formatted'?'Version indentée':'Source originale'}/>
@@ -240,7 +242,7 @@ export const GuidedPractice:React.FC<{language:LabTechnology}>=({language})=>{
             :'Vous pouvez modifier directement ce code. Le résultat se met à jour dans le panneau voisin lorsque le langage permet un aperçu.'}</p>
           <div className="flex flex-wrap gap-2">
             <button type="button" onClick={()=>setFeedback(inspect(language,code))} className="inline-flex items-center gap-1.5 rounded-lg bg-sky-700 hover:bg-sky-800 text-white px-3 py-2 text-xs font-bold"><CheckCircle2 className="w-4 h-4"/> Analyser</button>
-            <button type="button" onClick={()=>{setCode(example.code);setFeedback(null);setCopyStatus('');setEditorView('edit');}}
+            <button type="button" onClick={()=>{setCode(example.code);writeDraft('guided:'+example.id,example.code);setFeedback(null);setCopyStatus('');setEditorView('edit');}}
               className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-2 text-xs font-bold"><RotateCcw className="w-4 h-4"/> Restaurer</button>
             <button type="button" onClick={()=>{void copy(editorView==='formatted');}}
               className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-2 text-xs font-bold"><ClipboardCopy className="w-4 h-4"/> Copier</button>
@@ -280,10 +282,11 @@ export const GuidedPractice:React.FC<{language:LabTechnology}>=({language})=>{
           </div>
           {language==='xpath'&&<details className="rounded-xl border border-slate-200 dark:border-slate-700 p-3 text-xs"><summary className="cursor-pointer font-bold">Voir le XML utilisé pour les requêtes XPath</summary><pre className="mt-2 font-mono whitespace-pre-wrap break-all max-h-40 overflow-auto">{XML_SAMPLE}</pre></details>}
           <ExampleLearningGuide item={example}/>
+          <LearningBridges language={example.language} context={example.title+" "+example.category+" "+example.code} practice/>
         </div>}
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 dark:border-slate-800 pt-3">
           <p className="text-xs text-slate-600 dark:text-slate-300">La progression est déclarative : le site ne certifie pas automatiquement la réussite.</p>
-          <button type="button" onClick={()=>setCompleted(prev=>prev.includes(example.id)?prev.filter(id=>id!==example.id):[...prev,example.id])}
+          <button type="button" onClick={()=>setCompleted(prev=>{const next=prev.includes(example.id)?prev.filter(id=>id!==example.id):[...prev,example.id];writeDraft('guided-completed:'+language,next);return next;})}
             className={'inline-flex items-center gap-2 rounded-lg px-3 py-2.5 text-xs font-bold '+(completed.includes(example.id)
               ?'border border-emerald-400 text-emerald-800 dark:text-emerald-200 bg-emerald-50 dark:bg-emerald-950/30'
               :'bg-emerald-700 hover:bg-emerald-800 text-white')}>

@@ -1,10 +1,18 @@
-import React, {useMemo} from 'react';
+import React, {useMemo,useEffect,useState} from 'react';
 import type {LabTechnology} from './GuidedPractice';
-import {produceStages} from '../utils/previewStages';
+import {produceStages,produceXsltStages,type Stages} from '../utils/previewStages';
 
 /** Shared result presentation for the complete example library and guided sandboxes. */
 export const CodeResultPreview:React.FC<{language:LabTechnology,code:string,expanded?:boolean,webFirst?:boolean}>=({language,code,expanded=false,webFirst=false})=>{
-  const stages=useMemo(()=>produceStages(language,code),[language,code]);
+  const regular=useMemo(()=>produceStages(language,code),[language,code]);
+  const [asyncResult,setAsyncResult]=useState<{code:string;stages:Stages}|null>(null);
+  useEffect(()=>{
+    if(language!=='xslt')return;
+    let active=true;
+    const timer=window.setTimeout(()=>{void produceXsltStages(code).then(stages=>{if(active)setAsyncResult({code,stages});});},350);
+    return ()=>{active=false;clearTimeout(timer);};
+  },[language,code]);
+  const stages=language==='xslt'?(asyncResult?.code===code?asyncResult.stages:{middle:'',label:'Transformation locale…',note:'Calcul en cours.'}):regular;
   return <section data-testid="guided-preview" className="rounded-2xl border border-slate-200 dark:border-slate-700 p-3 sm:p-4 min-w-0 flex flex-col gap-4 bg-slate-50 dark:bg-slate-950">
     <div className="flex flex-wrap items-center justify-between gap-2">
       <h3 className="font-black text-sm text-slate-900 dark:text-white">Résultat / aperçu</h3>

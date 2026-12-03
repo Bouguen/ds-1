@@ -1,6 +1,8 @@
+import { EXPANDED_FLASHCARDS } from './assessmentExpansion';
 import { Flashcard } from '../types';
 
 export const FLASHCARDS_DATA: Flashcard[] = [
+  ...EXPANDED_FLASHCARDS,
   {
     id: 'fc1',
     languageId: 'html',
@@ -54,7 +56,7 @@ export const FLASHCARDS_DATA: Flashcard[] = [
     languageId: 'markdown',
     category: 'Standards',
     question: 'Qu\'apporte CommonMark au monde Markdown ?',
-    answer: 'La spécification originale de Markdown présentait de nombreuses ambiguïtés d\'interprétation. CommonMark est un standard rigoureux accompagné de centaines de tests unitaires pour assurer qu\'un document Markdown produira exactement le même HTML quel que soit le parseur utilisé.',
+    answer: 'La spécification originale de Markdown présentait de nombreuses ambiguïtés d\'interprétation. CommonMark est un standard rigoureux accompagné de centaines de tests unitaires pour assurer qu\'les parseurs conformes puissent interpréter le Markdown de base de façon cohérente ; les extensions et détails de rendu peuvent différer.',
     hint: 'Standardisation et fin des incohérences'
   },
   {
@@ -79,7 +81,7 @@ export const FLASHCARDS_DATA: Flashcard[] = [
     category: 'Spécificité',
     question: 'Comment se calcule le poids de spécificité d\'un sélecteur CSS ?',
     answer: 'On compte les composantes : (Styles en ligne style="") > (Nombre d\'IDs #id) > (Nombre de classes .class, pseudo-classes :hover et attributs [attr]) > (Nombre d\'éléments h1, p et pseudo-éléments ::before).',
-    hint: 'En règle générale : ID (100) bat Classe (10) qui bat Balise (1)'
+    hint: 'Comparer les composantes de spécificité dans l’ordre, sans convertir en un score décimal.'
   },
   {
     id: 'fc11',

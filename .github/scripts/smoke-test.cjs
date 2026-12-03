@@ -8,7 +8,13 @@ const fs = require('node:fs');
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   try {
+    await page.emulateMedia({colorScheme:'light'});
     await page.goto('http://127.0.0.1:4173/', { waitUntil: 'networkidle' });
+    assert(await page.locator('html').evaluate(el=>el.classList.contains('dark')), 'Le thème sombre doit être le thème initial, même avec un système clair');
+    await page.getByRole('button', {name:'Basculer le thème'}).click();
+    assert(await page.locator('html').evaluate(el=>!el.classList.contains('dark')), 'Le mode clair doit rester accessible');
+    await page.reload({waitUntil:'networkidle'});
+    assert(await page.locator('html').evaluate(el=>!el.classList.contains('dark')), 'La préférence claire doit être conservée après rechargement');
 
     // Accessibility regression: actual text/background pairs, both themes.
     const courses=page.locator('article.structura-course');
@@ -28,10 +34,21 @@ const fs = require('node:fs');
     }
     await page.locator('html').evaluate((el,d)=>el.classList.toggle('dark',d),initialDark);
     await page.locator('#html').getByRole('button',{name:'Fiche & Code'}).click();
+    // Passerelles : les liens sont contextualisés et ne quittent pas le portail.
+    const courseBridges=page.locator('#html [data-testid="learning-bridges"]').first();
+    await courseBridges.locator('summary').click();
+    assert(await courseBridges.locator('a[target="_blank"][rel="noopener noreferrer"]').count()>0,'Liens externes contextualisés');
+    await courseBridges.locator('summary').click();
     // Seven progressive learning paths are reachable directly from the homepage.
     assert.equal(await page.getByRole('button', {name:/Ouvrir le parcours de maîtrise/}).count(),7,'Sept parcours de maîtrise doivent être disponibles');
     await page.getByRole('button', {name:'Ouvrir le parcours de maîtrise HTML'}).click();
     await page.getByRole('heading', {name:'Parcours de maîtrise · HTML'}).waitFor();
+    const missionButtons=page.getByRole('group',{name:'Choisir une étape du parcours'}).getByRole('button');
+    await missionButtons.last().click();
+    assert.equal(await page.getByRole('group',{name:'Choisir une étape du parcours'}).locator('[aria-pressed="true"]').count(),1,'Une seule mission doit être sélectionnée');
+    const missionTitle=await missionButtons.last().locator('span.block').innerText();
+    await page.getByRole('heading',{name:missionTitle,exact:true}).waitFor();
+    await missionButtons.first().click();
     assert.equal(await page.getByRole('button', {name:/Débutant.*Construire une page sémantique/}).count(),1);
     assert(await page.getByRole('button', {name:'Vérifier ma réponse'}).isDisabled(),'La vérification ne doit pas accepter une réponse vide');
     await page.getByRole('radio', {name:'<article>',exact:true}).check();

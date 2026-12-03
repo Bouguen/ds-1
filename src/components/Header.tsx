@@ -1,6 +1,7 @@
 import { ALL_EXAMPLES } from '../data/examplesCatalog';
 import React, { useEffect, useRef, useState } from 'react';
 import { ActiveTab, LanguageId } from '../types';
+import type {LabTechnology} from './GuidedPractice';
 import { LANGUAGES_DATA } from '../data/languagesData';
 import {
   BookOpen,
@@ -28,8 +29,8 @@ interface HeaderProps {
   onOpenPrintModal: () => void;
   onSelectLanguage: (id: LanguageId) => void;
   onGoHome: () => void;
-  activeSandboxLang?: LanguageId;
-  onSelectSandboxLanguage?: (id: LanguageId) => void;
+  activeSandboxLang?: LabTechnology;
+  onSelectSandboxLanguage?: (id: LabTechnology) => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -223,6 +224,7 @@ export const Header: React.FC<HeaderProps> = ({
             <span>Comparatifs</span>
           </button>
 
+          <button type="button" onClick={()=>setActiveTab('bridges')} aria-current={activeTab==='bridges'?'page':undefined} className={'flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-colors '+(activeTab==='bridges'?'bg-[#005b9f] text-white dark:bg-[#FFD477] dark:text-[#122e4b]':'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800')}><LibraryBig className="w-3.5 h-3.5" aria-hidden="true"/>Passerelles</button>
         </nav>
 
 

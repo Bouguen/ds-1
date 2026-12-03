@@ -1,3 +1,4 @@
+import { LearningBridges } from './LearningBridges';
 import React, { useEffect, useState } from 'react';
 import { LEARNING_MISSIONS } from '../data/learningMissions';
 import { CourseLearningPath } from './CourseLearningPath';
@@ -21,7 +22,7 @@ import {
 
 interface LanguageCardProps {
   language: LanguageData;
-  onOpenSandbox: (langId: string) => void;
+  onOpenSandbox: (langId: string, code?:string) => void;
   onOpenResources: (langId: string) => void;
   openPathRequest?: number;
 }
@@ -177,7 +178,7 @@ export const LanguageCard: React.FC<LanguageCardProps> = ({ language, onOpenSand
             <CodeBlock
               code={language.practicalExample.code}
               language={language.practicalExample.language}
-              onRunInSandbox={() => onOpenSandbox(language.id)}
+              onRunInSandbox={() => onOpenSandbox(language.id,language.practicalExample.code)}
             />
           </div>
 
@@ -235,6 +236,7 @@ export const LanguageCard: React.FC<LanguageCardProps> = ({ language, onOpenSand
                         {concept.term} :
                       </strong>
                       <span className="leading-relaxed">{concept.definition}</span>
+                      <LearningBridges language={language.id} context={concept.term}/>
                     </div>
                   </li>
                 ))}

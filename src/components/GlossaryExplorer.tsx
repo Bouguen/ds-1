@@ -1,3 +1,4 @@
+import { LearningBridges } from './LearningBridges';
 import React, {useEffect, useMemo, useState} from 'react';
 import {BookOpen, Bookmark, BookmarkCheck, Code2, Search, X} from 'lucide-react';
 import {GLOSSARY_ENTRIES} from '../data/glossaryData';
@@ -93,6 +94,7 @@ export const GlossaryExplorer:React.FC<Props>=({initialLanguage='all',onOpenCour
           </button>
         </div>
         <p className="flex-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">{item.definition}</p>
+        <LearningBridges language={item.language} context={item.term}/>
         {item.snippet&&<pre className="max-h-24 overflow-auto whitespace-pre-wrap break-words rounded-lg bg-slate-100 dark:bg-slate-800 p-2.5 font-mono text-[11px]">{item.snippet}</pre>}
         <div className="border-t border-slate-200 dark:border-slate-700 pt-2">
           {coreIds.has(item.language)?
