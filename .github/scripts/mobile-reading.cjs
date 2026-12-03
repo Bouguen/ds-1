@@ -1,0 +1,37 @@
+const {chromium}=require('playwright');
+const assert=require('node:assert/strict');
+(async()=>{
+ const browser=await chromium.launch({headless:true});
+ try{
+  const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+  const base='http://127.0.0.1:4173';
+  await page.goto(base+'/',{waitUntil:'networkidle'});
+  const size=page.getByRole('combobox',{name:'Taille du texte'});
+  const paragraph=page.locator('#html p').first();
+  const initial=await paragraph.evaluate(el=>parseFloat(getComputedStyle(el).fontSize));
+  assert(initial>=14,'Texte mobile lisible');
+  await size.selectOption('150');
+  const increased=await paragraph.evaluate(el=>parseFloat(getComputedStyle(el).fontSize));
+  assert(increased>=initial*1.4,'Agrandissement effectif : '+initial+' -> '+increased);
+  await page.reload({waitUntil:'networkidle'});
+  assert.equal(await size.inputValue(),'150','Préférence mémorisée');
+  for(const width of [390,320]){
+   await page.setViewportSize({width,height:844});
+   for(const value of ['100','150','200']){
+    await size.selectOption(value);
+    for(const route of ['/','/exemples/xml','/laboratoire/html','/quiz/css','/flashcards','/passerelles','/comparatifs']){
+     await page.goto(base+route,{waitUntil:'networkidle'});
+     assert.equal(await size.inputValue(),value);
+     const result=await page.evaluate(()=>({scroll:document.documentElement.scrollWidth,viewport:document.documentElement.clientWidth}));
+     assert(result.scroll<=result.viewport+2,route+' '+width+'px '+value+'% : '+JSON.stringify(result));
+    }
+   }
+  }
+  await page.goto(base+'/',{waitUntil:'networkidle'});
+  await page.getByRole('button',{name:'Déployer le menu'}).click();
+  const result=await page.evaluate(()=>({scroll:document.documentElement.scrollWidth,viewport:document.documentElement.clientWidth}));
+  assert(result.scroll<=result.viewport+2,'Menu mobile à 200 % : '+JSON.stringify(result));
+  await page.screenshot({path:'preview-reading-mobile.png'});
+  console.log('PASS : taille, persistance et reflow mobile');
+ }finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1});

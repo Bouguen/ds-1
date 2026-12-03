@@ -17,7 +17,8 @@ export const CodeBlock: React.FC<CodeBlockProps> = ({
   showLineNumbers = true
 }) => {
   const [copied, setCopied] = useState(false);
-  const [fontSize,setFontSize]=useState(14);
+  const [fontSize,setFontSize]=useState<number|null>(null);
+  const [wrapCode,setWrapCode]=useState(true);
 
   const handleCopy = async () => {
     try {
@@ -48,8 +49,9 @@ export const CodeBlock: React.FC<CodeBlockProps> = ({
           )}
         </div>
 
-        <div className="flex items-center gap-2">
-          <label className="flex gap-1 items-center text-slate-200">Taille<select aria-label="Taille du code" value={fontSize} onChange={e=>setFontSize(Number(e.target.value))} className="bg-[#273344] text-white rounded p-1"><option value={12}>12</option><option value={14}>14</option><option value={16}>16</option><option value={18}>18</option></select></label>
+        <div className="flex flex-wrap min-w-0 items-center gap-2">
+          <label className="flex gap-1 items-center text-slate-200">Taille<select aria-label="Taille du code" value={fontSize??""} onChange={e=>setFontSize(e.target.value===""?null:Number(e.target.value))} className="bg-[#273344] text-white rounded p-1"><option value="">Auto</option><option value={12}>12</option><option value={14}>14</option><option value={16}>16</option><option value={18}>18</option></select></label>
+          <label className="flex gap-1 items-center text-slate-200"><input type="checkbox" checked={wrapCode} onChange={e=>setWrapCode(e.target.checked)}/> Retour à la ligne</label>
           {onRunInSandbox && (
             <button
               onClick={onRunInSandbox}
@@ -82,8 +84,8 @@ export const CodeBlock: React.FC<CodeBlockProps> = ({
       </div>
 
       {/* Code Body */}
-      <div style={{fontSize}} className="overflow-x-auto p-4 leading-relaxed font-mono text-slate-200">
-        <table className="w-full border-collapse">
+      <div style={{fontSize:fontSize===null?"var(--ds-code-size)":`calc(${fontSize}px * var(--ds-reading-scale, 1))`}} className="structura-code-body min-w-0 overflow-x-auto p-4 leading-relaxed font-mono text-slate-200">
+        <table className={`w-full border-collapse ${wrapCode?"table-fixed":""}`}>
           <tbody>
             {lines.map((line, idx) => (
               <tr key={idx} className="hover:bg-slate-800/40">
@@ -92,7 +94,7 @@ export const CodeBlock: React.FC<CodeBlockProps> = ({
                     {idx + 1}
                   </td>
                 )}
-                <td className="whitespace-pre align-top font-mono">
+                <td className={wrapCode?"whitespace-pre-wrap [overflow-wrap:anywhere] align-top font-mono":"whitespace-pre align-top font-mono"}>
                   {highlightSyntax(line, language)}
                 </td>
               </tr>

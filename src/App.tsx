@@ -44,6 +44,14 @@ export default function App() {
       return true;
     }
   });
+  const [readingSize,setReadingSize]=useState(()=>{
+    try {const n=Number(localStorage.getItem('ds-reading-size'));return [100,115,130,150,200].includes(n)?n:100;}catch{return 100;}
+  });
+  React.useLayoutEffect(()=>{
+    document.documentElement.dataset.readingSize=String(readingSize);
+    document.documentElement.style.setProperty('--ds-reading-scale',String(readingSize/100));
+    try{localStorage.setItem('ds-reading-size',String(readingSize));}catch{/* Preference remains available during session. */}
+  },[readingSize]);
   const [isPrintModalOpen, setIsPrintModalOpen] = useState(false);
   const sandboxInitialLang:LabTechnology=route.tab==='sandboxes'&&route.language!=='all'?route.language as LabTechnology:'html';
   const resourceLanguage=route.language;
@@ -75,7 +83,7 @@ export default function App() {
       const heading = document.getElementById('course-title-' + id);
       if (!heading) return;
       const header = document.querySelector('header.sticky');
-      const headerBottom = header?.getBoundingClientRect().bottom ?? 0;
+      const headerBottom = header&&getComputedStyle(header).position==='sticky'?Math.max(0,header.getBoundingClientRect().bottom):0;
       const headingTop = heading.getBoundingClientRect().top;
       const target = Math.max(0, window.scrollY + headingTop - headerBottom - 20);
 
@@ -146,7 +154,7 @@ export default function App() {
   ];
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#f1f3f5] dark:bg-slate-950 text-slate-800 dark:text-slate-100 transition-colors">
+    <div className="structura-app min-h-screen flex flex-col min-w-0 bg-[#f1f3f5] dark:bg-slate-950 text-slate-800 dark:text-slate-100 transition-colors">
       <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:bg-white focus:text-slate-900 focus:p-3 focus:rounded-lg">Aller au contenu principal</a>
       {/* Header */}
       <Header
@@ -155,6 +163,8 @@ export default function App() {
         onGoHome={handleGoHome}
         searchQuery={searchQuery}
         setSearchQuery={setSearchQuery}
+        readingSize={readingSize}
+        setReadingSize={setReadingSize}
         isDark={isDark}
         setIsDark={setIsDark}
         onOpenPrintModal={() => setIsPrintModalOpen(true)}
@@ -164,7 +174,7 @@ export default function App() {
       />
 
       {/* Main Content Area */}
-      <main id="main-content" tabIndex={-1} className="flex-1">
+      <main id="main-content" tabIndex={-1} className="flex-1 min-w-0">
         {/* Tab 1: FICHES DE COURS */}
         {activeTab === 'fiches' && (
           <div className="max-w-7xl mx-auto px-4 py-8 space-y-8">
@@ -191,13 +201,13 @@ export default function App() {
             </section>
 
             {/* Filter Pills */}
-            <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
+            <div className="structura-category-filters flex flex-wrap items-center gap-2 pb-2">
               <Filter className="w-4 h-4 text-slate-400 shrink-0 ml-1 mr-1" />
               {categories.map((cat) => (
                 <button
                   key={cat.id}
                   onClick={() => setSelectedCategory(cat.id)}
-                  className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
+                  className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold text-left break-words transition-all cursor-pointer ${
                     selectedCategory === cat.id
                       ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow-sm'
                       : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700'
