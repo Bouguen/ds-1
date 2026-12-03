@@ -24,6 +24,8 @@ interface HeaderProps {
   setActiveTab: (tab: ActiveTab) => void;
   searchQuery: string;
   setSearchQuery: (query: string) => void;
+  readingSize: number;
+  setReadingSize: (size:number)=>void;
   isDark: boolean;
   setIsDark: (dark: boolean) => void;
   onOpenPrintModal: () => void;
@@ -38,6 +40,8 @@ export const Header: React.FC<HeaderProps> = ({
   setActiveTab,
   searchQuery,
   setSearchQuery,
+  readingSize,
+  setReadingSize,
   isDark,
   setIsDark,
   onOpenPrintModal,
@@ -54,7 +58,7 @@ export const Header: React.FC<HeaderProps> = ({
   useEffect(() => {
     const header = headerRef.current;
     if (!header) return;
-    const measure = () => document.documentElement.style.setProperty('--ds-sticky-header-height', `${Math.ceil(header.getBoundingClientRect().height)}px`);
+    const measure = () => document.documentElement.style.setProperty('--ds-sticky-header-height', `${getComputedStyle(header).position==='sticky'?Math.ceil(header.getBoundingClientRect().height):0}px`);
     measure();
     const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null;
     observer?.observe(header);
@@ -63,10 +67,10 @@ export const Header: React.FC<HeaderProps> = ({
   }, []);
 
   return (
-    <header ref={headerRef} className="sticky top-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border-b border-slate-200 dark:border-slate-800 shadow-sm transition-colors">
+    <header ref={headerRef} className="structura-header sticky top-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border-b border-slate-200 dark:border-slate-800 shadow-sm transition-colors">
       {/* Top Banner (Signature original blue header, refined) */}
       <div className="bg-gradient-to-r from-[#063a63] via-[#075e9a] to-[#066477] dark:from-[#1b3c5e] dark:via-[#20517a] dark:to-[#17638a] text-white py-2 px-3 sm:px-4 shadow-sm">
-        <div className="max-w-7xl mx-auto grid grid-cols-[minmax(0,1fr)_auto] md:flex items-center justify-between gap-x-3 gap-y-1.5">
+        <div className="structura-header-inner max-w-7xl mx-auto grid grid-cols-[minmax(0,1fr)_auto] md:flex items-center justify-between gap-x-3 gap-y-1.5">
           <div className="text-left space-y-0.5 min-w-0 md:flex-1">
             <h1>
               <button type="button" onClick={() => { setMenuExpanded(false); onGoHome(); }} aria-label="Retour à l’accueil — Structura"
@@ -101,7 +105,7 @@ export const Header: React.FC<HeaderProps> = ({
           </div>
 
         {/* Search input */}
-        <div className="relative min-w-0 col-span-2 row-start-2 w-full max-w-[220px] md:row-auto md:col-span-1 md:w-40 lg:w-48 md:shrink-0">
+        <div className="structura-header-search relative min-w-0 col-span-2 row-start-2 w-full max-w-[220px] md:row-auto md:col-span-1 md:w-40 lg:w-48 md:shrink-0">
           <Search className="w-3.5 h-3.5 text-sky-100 absolute left-2.5 top-1/2 -translate-y-1/2" />
           <input
             type="search"
@@ -124,7 +128,13 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
 
           {/* Quick utility actions */}
-          <div className="flex items-center gap-1.5 shrink-0">
+          <div className="structura-header-actions flex flex-wrap items-center gap-1.5 shrink-0">
+            <label className="structura-reading-control inline-flex items-center gap-1 rounded-xl bg-white/10 text-white border border-white/25 px-2 py-1 font-bold" title="Agrandir le texte sans agrandir la page">
+              <span aria-hidden="true">Aa</span>
+              <select aria-label="Taille du texte" value={readingSize} onChange={e=>setReadingSize(Number(e.target.value))} className="rounded bg-transparent text-white cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-300">
+                {[100,115,130,150,200].map(size=><option key={size} value={size} className="bg-white text-[#122e4b]">{size}%</option>)}
+              </select>
+            </label>
             <button
               type="button"
               onClick={() => setMenuExpanded(open => !open)}
@@ -139,6 +149,7 @@ export const Header: React.FC<HeaderProps> = ({
             <button
               onClick={onOpenPrintModal}
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 text-white text-xs font-semibold backdrop-blur-sm transition-all cursor-pointer border border-white/20"
+              aria-label="Générer la fiche mémo imprimable ou PDF pour le DS"
               title="Générer la fiche mémo imprimable ou PDF pour le DS"
             >
               <Printer className="w-3.5 h-3.5" />

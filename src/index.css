@@ -101,3 +101,63 @@
 @media (prefers-reduced-motion: reduce) { html {scroll-behavior:auto} *,*::before,*::after {animation-duration:0.01ms!important;transition-duration:0.01ms!important} }
 .structura-markdown :where(h1,h2,h3,h4){font-weight:800;line-height:1.4;margin:1em 0 .5em}
 .structura-markdown h1{font-size:1.6em}.structura-markdown h2{font-size:1.35em}.structura-markdown p{margin:.7em 0}.structura-markdown ul{list-style:disc;padding-left:1.5em}.structura-markdown ol{list-style:decimal;padding-left:1.5em}.structura-markdown blockquote{border-left:4px solid #0e7490;padding:.7em 1em;background:#e0f2fe;color:#0c4a6e}.dark .structura-markdown blockquote{background:#12354b;color:#bae6fd}.structura-markdown pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#172033;color:#f1f5f9;padding:1em;border-radius:.5em}.structura-markdown a{text-decoration:underline}.structura-markdown td,.structura-markdown th{border:1px solid #94a3b8;padding:.5em}.structura-markdown img{max-width:100%}
+
+/* Agrandir les caractères, pas la largeur du viewport. */
+:root {
+  --ds-reading-scale: 1;
+  --ds-xs: .75rem; --ds-sm: .875rem; --ds-base: 1rem; --ds-code-base: .875rem;
+  --ds-code-size: calc(var(--ds-code-base) * var(--ds-reading-scale));
+  --text-xs: calc(var(--ds-xs) * var(--ds-reading-scale));
+  --text-sm: calc(var(--ds-sm) * var(--ds-reading-scale));
+  --text-base: calc(var(--ds-base) * var(--ds-reading-scale));
+  --text-lg: calc(1.125rem * var(--ds-reading-scale));
+  --text-xl: calc(1.25rem * var(--ds-reading-scale));
+  --text-2xl: calc(1.5rem * var(--ds-reading-scale));
+  --text-3xl: calc(1.875rem * var(--ds-reading-scale));
+  --text-4xl: calc(2.25rem * var(--ds-reading-scale));
+  --text-5xl: calc(3rem * var(--ds-reading-scale));
+  --text-xs--line-height: 1.5;
+  --text-sm--line-height: 1.55;
+  --text-base--line-height: 1.6;
+}
+.structura-app {font-size:var(--text-base);overflow-wrap:anywhere;}
+.structura-app :where(main,section,article,header,footer,nav,form,fieldset) {min-width:0;}
+.structura-app :where(.grid,.flex,.inline-flex) > :where(div,section,article,fieldset,label,nav) {min-width:0;}
+.structura-app :where(button,a,select,input,textarea) {max-width:100%;}
+.structura-app button {overflow-wrap:anywhere;}
+.structura-app :where(img,video,iframe,canvas) {max-width:100%;}
+.structura-app :where(pre) {max-width:100%;overflow-x:auto;}
+.structura-app :where([class~="overflow-x-auto"],[class~="overflow-auto"]) {min-width:0;max-width:100%;}
+.structura-reading-control {font-size:14px;min-height:36px;}
+.structura-reading-control select {font-size:14px;min-height:30px;}
+.structura-header-actions {min-width:0;}
+.structura-code-body td:first-child:not(:last-child) {width:2.5rem;padding-right:.5rem;}
+@media screen and (max-width:767px) {
+  :root {--ds-xs:.875rem;--ds-sm:1rem;--ds-base:1.0625rem;--ds-code-base:.9375rem;}
+  .structura-app :where(p,li,dd,dt,label,summary) {line-height:1.6;}
+  .structura-app :where([class~="text-[9px]"],[class~="text-[10px]"],[class~="text-[11px]"],[class~="text-[12px]"]):not([class~="absolute"]) {font-size:var(--text-xs);line-height:1.5;}
+  .structura-app :where(input:not([type="checkbox"]):not([type="radio"]),textarea,select) {font-size:max(16px,var(--text-sm));}
+  .structura-app .structura-reading-control select {font-size:16px;}
+  .structura-app textarea {white-space:pre-wrap;overflow-wrap:anywhere;}
+  .structura-header {position:relative;}
+  .structura-header-inner {display:grid;grid-template-columns:minmax(0,1fr);align-items:start;}
+  .structura-header-search {grid-column:1;grid-row:auto;max-width:none;}
+  .structura-header-actions {grid-column:1;flex-wrap:wrap;justify-content:flex-start;}
+  .structura-header-actions > :is(button,label) {min-height:44px;}
+  .structura-header-actions > button {min-width:44px;}
+  #structura-navigation button {min-height:44px;max-width:100%;white-space:normal;flex-shrink:1;}
+  .structura-app main :where(.grid) > * {min-width:0;}
+  .structura-app main :where([class~="whitespace-nowrap"]):not(code):not(pre) {white-space:normal;}
+  .structura-app .structura-code-body {padding:.75rem;}
+  .structura-app .structura-course {max-width:100%;}
+}
+@media screen {
+  :root:is([data-reading-size="150"],[data-reading-size="200"]) .structura-header {position:relative;}
+  :root:is([data-reading-size="150"],[data-reading-size="200"]) .structura-header-inner {display:flex;flex-wrap:wrap;}
+  :root:is([data-reading-size="150"],[data-reading-size="200"]) .structura-header-inner > * {max-width:100%;}
+  :root:is([data-reading-size="150"],[data-reading-size="200"]) .structura-app main .grid {grid-template-columns:minmax(0,1fr);}
+  :root:is([data-reading-size="150"],[data-reading-size="200"]) .structura-app main .grid > * {grid-column:auto;min-width:0;}
+  :root:is([data-reading-size="150"],[data-reading-size="200"]) .structura-app :where([class~="whitespace-nowrap"]):not(code):not(pre) {white-space:normal;}
+  :root[data-reading-size]:not([data-reading-size="100"]) .structura-app :where([class~="text-[9px]"],[class~="text-[10px]"],[class~="text-[11px]"],[class~="text-[12px]"]):not([class~="absolute"]) {font-size:var(--text-xs);}
+}
+@media print { :root {--ds-reading-scale:1!important;--ds-xs:.75rem;--ds-sm:.875rem;--ds-base:1rem;} }
