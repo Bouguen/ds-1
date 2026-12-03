@@ -1,3 +1,4 @@
+import {normalizeReadingSize} from './utils/readingSize';
 import {readRoute,routePath,isCoreLanguage} from './utils/routes';
 import type {LabTechnology} from './components/GuidedPractice';
 import {writeDraft} from './utils/drafts';
@@ -45,7 +46,7 @@ export default function App() {
     }
   });
   const [readingSize,setReadingSize]=useState(()=>{
-    try {const n=Number(localStorage.getItem('ds-reading-size'));return [100,115,130,150,200].includes(n)?n:100;}catch{return 100;}
+    try {return normalizeReadingSize(localStorage.getItem('ds-reading-size'));}catch{return 100;}
   });
   React.useLayoutEffect(()=>{
     document.documentElement.dataset.readingSize=String(readingSize);

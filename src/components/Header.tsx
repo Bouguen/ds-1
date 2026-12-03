@@ -1,3 +1,4 @@
+import {READING_SIZES} from '../utils/readingSize';
 import { ALL_EXAMPLES } from '../data/examplesCatalog';
 import React, { useEffect, useRef, useState } from 'react';
 import { ActiveTab, LanguageId } from '../types';
@@ -129,10 +130,10 @@ export const Header: React.FC<HeaderProps> = ({
 
           {/* Quick utility actions */}
           <div className="structura-header-actions flex flex-wrap items-center gap-1.5 shrink-0">
-            <label className="structura-reading-control inline-flex items-center gap-1 rounded-xl bg-white/10 text-white border border-white/25 px-2 py-1 font-bold" title="Agrandir le texte sans agrandir la page">
+            <label className="structura-reading-control inline-flex items-center gap-1 rounded-xl bg-white/10 text-white border border-white/25 px-2 py-1 font-bold" title="Réduire ou agrandir le texte sans modifier la largeur de la page">
               <span aria-hidden="true">Aa</span>
               <select aria-label="Taille du texte" value={readingSize} onChange={e=>setReadingSize(Number(e.target.value))} className="rounded bg-transparent text-white cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-300">
-                {[100,115,130,150,200].map(size=><option key={size} value={size} className="bg-white text-[#122e4b]">{size}%</option>)}
+                {READING_SIZES.map(size=><option key={size} value={size} className="bg-white text-[#122e4b]">{size}%</option>)}
               </select>
             </label>
             <button
