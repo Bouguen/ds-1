@@ -73,8 +73,8 @@ export const SandboxesView: React.FC<SandboxesViewProps> = ({
   };
 
   const tools = orderByLanguage([
-    { id: 'html' as LanguageId, name: 'HTML5', icon: '🌐', label: 'Web Studio', color: 'bg-orange-700', text: 'text-orange-500' },
-    { id: 'css' as LanguageId, name: 'CSS3', icon: '🎨', label: 'Box Model & Style', color: 'bg-sky-700', text: 'text-sky-500' },
+    { id: 'html' as LanguageId, name: 'HTML', icon: '🌐', label: 'Web Studio', color: 'bg-orange-700', text: 'text-orange-500' },
+    { id: 'css' as LanguageId, name: 'CSS', icon: '🎨', label: 'Box Model & Style', color: 'bg-sky-700', text: 'text-sky-500' },
     { id: 'xml' as LanguageId, name: 'XML', icon: '📦', label: 'Validateur & Arbre', color: 'bg-amber-800', text: 'text-amber-500' },
     { id: 'json' as LanguageId, name: 'JSON', icon: '🧩', label: 'Validateur & Arbre', color: 'bg-emerald-700', text: 'text-emerald-600' },
     { id: 'markdown' as LanguageId, name: 'Markdown', icon: '📝', label: 'Éditeur & KaTeX', color: 'bg-purple-700', text: 'text-purple-600' },
@@ -91,28 +91,27 @@ export const SandboxesView: React.FC<SandboxesViewProps> = ({
     <div className="max-w-7xl mx-auto px-3 sm:px-4 py-4 space-y-3">
       {/* Tool Selector Bar */}
       <div className="bg-white dark:bg-slate-900 rounded-xl p-2 shadow-sm border border-slate-200 dark:border-slate-800">
-        <div className="flex items-center gap-1.5 w-full overflow-x-auto pb-1" aria-label="Choisir une technologie">
+        <nav className="structura-lab-nav" aria-label="Choisir une technologie">
           {tools.map((tool) => {
             const isActive = activeTool === tool.id;
             return (
               <button
                 key={tool.id}
+                type="button"
+                aria-pressed={isActive}
+                title={`${tool.name} — ${tool.label}`}
                 onClick={() => handleToolSelect(tool.id)}
-                className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                className={`structura-lab-tab rounded-lg text-xs font-bold transition-all cursor-pointer ${
                   isActive
                     ? `${tool.color} text-white shadow-md`
                     : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
                 }`}
               >
-                <span>{tool.icon}</span>
                 <span translate="no" className="notranslate">{tool.name}</span>
-                <span className={`text-[10px] hidden md:inline ${isActive ? 'text-white' : 'text-slate-600 dark:text-slate-300'}`}>
-                  ({tool.label})
-                </span>
               </button>
             );
           })}
-        </div>
+        </nav>
       </div>
 
       {/* Un seul espace de travail visible pour éviter de cumuler deux grands éditeurs. */}

@@ -240,7 +240,9 @@ const fs = require('node:fs');
     await page.getByTestId('guided-preview').getByText(/"nombre": 42/).waitFor();
     const labNav = page.getByLabel('Choisir une technologie');
     const coreOrder = await labNav.locator('button span.notranslate').allTextContents();
-    assert.deepEqual(coreOrder.slice(0,7),['HTML5','CSS3','XML','Markdown','LaTeX','JSON','YAML'],'L’ordre des sept langages doit être respecté');
+    assert.deepEqual(await labNav.locator('button').allTextContents(),['HTML','CSS','XML','Markdown','LaTeX','JSON','YAML','XHTML','DTD','Entités','XPath','XSLT'],'Seuls les noms courts sont affichés');
+    assert.equal(await labNav.locator('button[aria-pressed="true"]').count(),1,'Un seul langage actif');
+    assert.deepEqual(coreOrder.slice(0,7),['HTML','CSS','XML','Markdown','LaTeX','JSON','YAML'],'L’ordre des sept langages doit être respecté');
     for(let i=0;i<12;i++){
       await labNav.locator('button').nth(i).click();
       const guideButton = page.getByRole('button', { name: 'Exemples guidés', exact: true });
