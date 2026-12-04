@@ -34,6 +34,16 @@ const assert=require('node:assert/strict');
      assert.equal(await size.inputValue(),value);
      const result=await page.evaluate(()=>({scroll:document.documentElement.scrollWidth,viewport:document.documentElement.clientWidth}));
      assert(result.scroll<=result.viewport+2,route+' '+width+'px '+value+'% : '+JSON.stringify(result));
+     if(route==='/laboratoire/html'){
+       const nav=page.getByRole('navigation',{name:'Choisir une technologie'});
+       const tabs=await nav.locator('button').evaluateAll(buttons=>buttons.map(button=>{
+         const span=button.querySelector('span'),style=getComputedStyle(span);
+         const range=document.createRange();range.selectNodeContents(span);
+         return {label:span.textContent,lines:range.getClientRects().length,whiteSpace:style.whiteSpace,width:button.getBoundingClientRect().width,scroll:button.scrollWidth,client:button.clientWidth};
+       }));
+       assert.deepEqual(tabs.map(t=>t.label),['HTML','CSS','XML','Markdown','LaTeX','JSON','YAML','XHTML','DTD','Entités','XPath','XSLT']);
+       assert(tabs.every(t=>t.lines===1&&t.whiteSpace==='nowrap'&&t.scroll<=t.client+2),'Onglets non comprimés '+width+'px '+value+'% : '+JSON.stringify(tabs));
+     }
     }
    }
   }
